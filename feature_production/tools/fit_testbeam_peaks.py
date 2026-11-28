@@ -23,6 +23,8 @@ Output (default <run>/peak-vs-energy/<selection>/<feature>/), tungsten:
   fits.pdf                one page per energy: histograms + fitted Gaussians
   peak_vs_energy_mc.pdf   e and pi MC: fitted peak vs E
   peak_vs_energy_data.pdf e and pi data: fitted peak vs E
+  peak_vs_energy_data_vs_mc_electron.pdf  e data and e MC peaks vs E, data/MC ratio
+                          below (--compare-pdg, default 11; only when both exist)
 iron: the same names with suffix _Fe (only files with curves are written);
   peaks.csv in the output root: fit results (mean, sigma, errors, chi2/ndf, flags)
 
@@ -48,6 +50,7 @@ DEFAULT_FEATURES = [
     'silvia__scifi_vertical_cluster1_density',
 ]
 SETUP_SUFFIX = {'W': '', 'Fe': '_Fe'}
+COMPARE_NAMES = {11: 'electron', -11: 'positron', 211: 'piplus', -211: 'piminus'}
 # Lowest fraction of the x axis ignored in peak search/fit: fractions skip x < 0.04;
 # densities (50 bins of ~750) skip only the first bin, which holds no-shower events.
 MIN_X_FRACTION = {'_density_fraction': 0.04, '_density': 0.02}
@@ -197,6 +200,120 @@ def draw_trend(path, curves, kind, feature, axis_title, keep):
     return canvas
 
 
+def draw_data_vs_mc(path, curves, pdg, feature, keep):
+    """Fitted peak vs beam energy for one particle: data and MC overlaid, data/MC ratio below.
+
+    Curves are those of one detector setup, so data and MC share the geometry. Returns
+    None (no file) unless both data and MC have at least one fitted peak.
+    """
+    series = {}
+    for curve in curves:
+        if curve['pdg'] != pdg or not curve.get('fit') or not curve['fit']['has_peak']:
+            continue
+        series.setdefault((curve['kind'], curve['domain']), []).append(curve)
+    kinds = {kind for kind, _ in series}
+    if kinds != {'mc', 'data'}:
+        return None
+    particle = tb.PARTICLES.get(pdg, str(pdg))
+    canvas = ROOT.TCanvas('cmp_%s_%d' % (feature, pdg), '', 900, 800)
+    keep.append(canvas)
+    top = ROOT.TPad('top_%s_%d' % (feature, pdg), '', 0, 0.32, 1, 1)
+    bottom = ROOT.TPad('bot_%s_%d' % (feature, pdg), '', 0, 0, 1, 0.32)
+    for pad in (top, bottom):
+        pad.SetLeftMargin(0.13)
+        pad.SetRightMargin(0.04)
+        pad.Draw()
+        keep.append(pad)
+    top.SetTopMargin(0.09)
+    top.SetBottomMargin(0.02)
+    bottom.SetTopMargin(0.03)
+    bottom.SetBottomMargin(0.32)
+
+    top.cd()
+    values = [c['fit']['mean'] for group in series.values() for c in group]
+    span = max(values) - min(values)
+    ylo = max(0.0, min(values) - 0.4 * max(span, 0.05))
+    yhi = max(values) + (0.9 + 0.12 * len(series)) * max(span, 0.05)
+    frame = top.DrawFrame(0, ylo, 330, yhi)
+    frame.GetXaxis().SetLabelSize(0)
+    frame.GetYaxis().SetTitle('Fitted Gaussian peak')
+    frame.GetYaxis().SetTitleSize(0.05)
+    frame.GetYaxis().SetLabelSize(0.045)
+    frame.GetYaxis().SetTitleOffset(1.15)
+    legend = ROOT.TLegend(0.15, 0.89 - 0.065 * len(series), 0.96, 0.89)
+    legend.SetBorderSize(0)
+    legend.SetFillStyle(0)
+    legend.SetTextSize(0.04)
+    peaks = {}
+    for key in sorted(series, key=lambda k: (k[0] != 'data', k[1])):
+        kind, domain = key
+        group = sorted(series[key], key=lambda c: c['energy'])
+        graph = ROOT.TGraphErrors(len(group))
+        for i, curve in enumerate(group):
+            graph.SetPoint(i, curve['energy'], curve['fit']['mean'])
+            graph.SetPointError(i, 0.0, curve['fit']['mean_err'])
+            peaks.setdefault(kind, {})[round(curve['energy'])] = (curve['fit']['mean'], curve['fit']['mean_err'])
+        color = ROOT.kBlack if kind == 'data' else ROOT.kRed + 1
+        graph.SetLineColor(color)
+        graph.SetMarkerColor(color)
+        graph.SetMarkerStyle(20 if kind == 'data' else 24)
+        graph.SetMarkerSize(1.3)
+        graph.SetLineWidth(2)
+        graph.SetLineStyle(1 if kind == 'data' else 2)
+        graph.Draw('LP SAME')
+        legend.AddEntry(graph, '%s %s, %s' % (particle, tb.DOMAIN_LABELS.get(domain, domain),
+                                              tb.geometry_label(group[0]['geometries'])), 'lp')
+        keep.append(graph)
+    legend.Draw()
+    keep.append(legend)
+    notes = [text for (domain, flagged_pdg, energy), text in FLAGGED.items()
+             if flagged_pdg == pdg and round(energy) in peaks.get('data', {})]
+    latex = ROOT.TLatex()
+    latex.SetNDC()
+    latex.SetTextSize(0.032)
+    for i, note in enumerate(notes):
+        latex.DrawLatex(0.15, 0.06 + 0.045 * i, 'Note: ' + note)
+    title = ROOT.TLatex()
+    title.SetNDC()
+    title.SetTextSize(0.045)
+    title.DrawLatex(0.13, 0.93, '%s data vs MC: %s' % (particle, feature.replace('silvia__', '').replace('_', ' ')))
+    keep.extend([latex, title])
+
+    bottom.cd()
+    common = sorted(set(peaks['data']) & set(peaks['mc']))
+    ratio = ROOT.TGraphErrors(len(common))
+    ratios = []
+    for i, energy in enumerate(common):
+        (d, de), (m, me) = peaks['data'][energy], peaks['mc'][energy]
+        r = d / m if m else float('nan')
+        err = abs(r) * ((de / d) ** 2 + (me / m) ** 2) ** 0.5 if d and m else 0.0
+        ratio.SetPoint(i, energy, r)
+        ratio.SetPointError(i, 0.0, err)
+        ratios.append(r)
+    finite = [r for r in ratios if r == r]
+    rlo = min([0.8] + [r - 0.1 for r in finite])
+    rhi = max([1.2] + [r + 0.1 for r in finite])
+    rframe = bottom.DrawFrame(0, rlo, 330, rhi)
+    rframe.GetXaxis().SetTitle('Beam energy (GeV)')
+    rframe.GetYaxis().SetTitle('Data / MC')
+    for axis in (rframe.GetXaxis(), rframe.GetYaxis()):
+        axis.SetTitleSize(0.11)
+        axis.SetLabelSize(0.095)
+    rframe.GetYaxis().SetTitleOffset(0.5)
+    rframe.GetYaxis().SetNdivisions(505)
+    line = ROOT.TLine(0, 1, 330, 1)
+    line.SetLineStyle(2)
+    line.SetLineColor(ROOT.kGray + 2)
+    line.Draw()
+    ratio.SetMarkerStyle(20)
+    ratio.SetMarkerSize(1.2)
+    ratio.SetLineWidth(2)
+    ratio.Draw('P SAME')
+    keep.extend([ratio, line])
+    canvas.SaveAs(str(path))
+    return canvas
+
+
 def setup_of(curve):
     """'W', 'Fe', ... from the curve geometry ids (first match)."""
     for geometry in curve['geometries']:
@@ -221,7 +338,7 @@ def load_all_setups(selection_dir):
     return grouped
 
 
-def process_setup(by_energy, out_dir, suffix, feature, selection, window, min_x_fraction, writer, keep):
+def process_setup(by_energy, out_dir, suffix, feature, selection, window, min_x_fraction, writer, keep, compare=(11,)):
     cfg = next(iter(by_energy.values()))[0]['config']
     axis_title = cfg.get('axis_title') or feature
     if len(axis_title) > 60:
@@ -252,10 +369,13 @@ def process_setup(by_energy, out_dir, suffix, feature, selection, window, min_x_
     for kind in ('mc', 'data'):
         draw_trend(out_dir / ('peak_vs_energy_%s%s.pdf' % (kind, suffix)), all_curves, kind, feature + suffix,
                    axis_title, keep)
+    for pdg in compare:
+        draw_data_vs_mc(out_dir / ('peak_vs_energy_data_vs_mc_%s%s.pdf' % (COMPARE_NAMES.get(pdg, pdg), suffix)),
+                        all_curves, pdg, feature + suffix, keep)
     return nfit
 
 
-def process(selection_dir, out_dir, feature, selection, window, min_x_fraction, setups, writer):
+def process(selection_dir, out_dir, feature, selection, window, min_x_fraction, setups, writer, compare=(11,)):
     grouped = load_all_setups(selection_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     keep, counts = [], {}
@@ -263,7 +383,7 @@ def process(selection_dir, out_dir, feature, selection, window, min_x_fraction, 
         if setup not in grouped:
             continue
         counts[setup] = process_setup(grouped[setup], out_dir, SETUP_SUFFIX.get(setup, '_' + setup), feature,
-                                      selection, window, min_x_fraction, writer, keep)
+                                      selection, window, min_x_fraction, writer, keep, compare)
     return counts
 
 
@@ -279,6 +399,8 @@ def main():
     parser.add_argument('--min-x-fraction', type=float, default=None,
                         help='Ignore the lowest fraction of the x axis in peak search and fit '
                              '(default per feature: 0.04 for fractions, 0.02 = first bin for densities)')
+    parser.add_argument('--compare-pdg', type=int, nargs='*', default=[11],
+                        help='Particles (PDG) for the data-vs-MC peak comparison plot (default: 11 = electrons)')
     args = parser.parse_args()
     out_root = args.out or args.run / 'peak-vs-energy'
     out_root.mkdir(parents=True, exist_ok=True)
@@ -295,7 +417,7 @@ def main():
                 continue
             counts = process(selection_dir, out_root / args.selection / feature, feature, args.selection,
                              args.window, args.min_x_fraction if args.min_x_fraction is not None
-                             else default_min_x_fraction(feature), args.setups, writer)
+                             else default_min_x_fraction(feature), args.setups, writer, args.compare_pdg)
             print('%-55s fits per setup: %s' % (feature, counts))
     print('Output:', out_root)
 
