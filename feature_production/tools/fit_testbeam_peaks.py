@@ -61,8 +61,32 @@ def default_min_x_fraction(feature):
         if feature.endswith(ending):
             return value
     return 0.04
-# Known problematic data run, annotated on the data plot (see task notes 2026-11-26).
-FLAGGED = {('testbeam_data_2024', 11, 100): 'e^{-} 100 GeV data: run 100890 (75% empty, not a clean e^{-} sample)'}
+# Known problematic data runs, annotated on the data plots only when the run's plan.json
+# actually contains that partition for the (domain, pdg, energy) curve (see task notes 2026-11-26;
+# the default catalogue replaced run 100890 by run 100916 on 2026-11-28).
+FLAGGED_RUNS = {('testbeam_data_2024', 11, 100, 'run_100890'):
+                'e^{-} 100 GeV data: run 100890 (75% empty, not a clean e^{-} sample)'}
+FLAGGED = {}  # (domain, pdg, energy) -> note, filled by set_flagged() from the run's plan.json
+
+
+def set_flagged(run):
+    """Activate the FLAGGED_RUNS notes whose partition is present in <run>/plan.json."""
+    import json
+    FLAGGED.clear()
+    plan_path = run / 'plan.json'
+    if not plan_path.exists():
+        return
+    present = set()
+    for job in json.loads(plan_path.read_text())['jobs']:
+        record = job['record']
+        try:
+            present.add((record['family'], int(record['source_pdg_code']),
+                         round(float(record['source_energy_gev'])), record['partition']))
+        except (KeyError, ValueError):
+            continue
+    for (domain, pdg, energy, partition), text in FLAGGED_RUNS.items():
+        if (domain, pdg, energy, partition) in present:
+            FLAGGED[(domain, pdg, energy)] = text
 SERIES_MARKERS = {('mc', 11): 20, ('mc', 211): 21, ('mc', -211): 25,
                   ('data', 11): 20, ('data', 211): 21, ('data', -211): 25}
 
@@ -402,6 +426,7 @@ def main():
     parser.add_argument('--compare-pdg', type=int, nargs='*', default=[11],
                         help='Particles (PDG) for the data-vs-MC peak comparison plot (default: 11 = electrons)')
     args = parser.parse_args()
+    set_flagged(args.run)
     out_root = args.out or args.run / 'peak-vs-energy'
     out_root.mkdir(parents=True, exist_ok=True)
     fields = ['feature', 'selection', 'energy_gev', 'group', 'particle_pdg', 'kind', 'domain', 'geometry',
