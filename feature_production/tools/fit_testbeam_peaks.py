@@ -23,6 +23,8 @@ Output (default <run>/peak-vs-energy/<selection>/<feature>/), tungsten:
   fits.pdf                one page per energy: histograms + fitted Gaussians
   peak_vs_energy_mc.pdf   e and pi MC: fitted peak vs E
   peak_vs_energy_data.pdf e and pi data: fitted peak vs E
+  peak_vs_energy_data_W_Fe.pdf  with --combined-data: data of both setups on one plot
+                          (W e and pi plus Fe pi; each setup is its own series, never merged)
   peak_vs_energy_data_vs_mc_electron.pdf  e data and e MC peaks vs E, data/MC ratio
                           below (--compare-pdg, default 11; only when both exist)
 iron: the same names with suffix _Fe (only files with curves are written);
@@ -396,18 +398,27 @@ def process_setup(by_energy, out_dir, suffix, feature, selection, window, min_x_
     for pdg in compare:
         draw_data_vs_mc(out_dir / ('peak_vs_energy_data_vs_mc_%s%s.pdf' % (COMPARE_NAMES.get(pdg, pdg), suffix)),
                         all_curves, pdg, feature + suffix, keep)
-    return nfit
+    return nfit, all_curves
 
 
-def process(selection_dir, out_dir, feature, selection, window, min_x_fraction, setups, writer, compare=(11,)):
+def process(selection_dir, out_dir, feature, selection, window, min_x_fraction, setups, writer, compare=(11,),
+            combined_data=False):
     grouped = load_all_setups(selection_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    keep, counts = [], {}
+    keep, counts, fitted = [], {}, {}
     for setup in setups:
         if setup not in grouped:
             continue
-        counts[setup] = process_setup(grouped[setup], out_dir, SETUP_SUFFIX.get(setup, '_' + setup), feature,
-                                      selection, window, min_x_fraction, writer, keep, compare)
+        counts[setup], fitted[setup] = process_setup(grouped[setup], out_dir, SETUP_SUFFIX.get(setup, '_' + setup),
+                                                     feature, selection, window, min_x_fraction, writer, keep,
+                                                     compare)
+    if combined_data and len(fitted) > 1:
+        # Opt-in overview: data of all setups on one plot. Each (particle, domain) stays its own
+        # series with its geometry in the legend; setups are never merged into one curve.
+        names = '_'.join(setup for setup in setups if setup in fitted)
+        curves = [curve for setup in setups if setup in fitted for curve in fitted[setup]]
+        draw_trend(out_dir / ('peak_vs_energy_data_%s.pdf' % names), curves, 'data',
+                   feature + ' (' + ' + '.join(setup for setup in setups if setup in fitted) + ')', feature, keep)
     return counts
 
 
@@ -425,6 +436,9 @@ def main():
                              '(default per feature: 0.04 for fractions, 0.02 = first bin for densities)')
     parser.add_argument('--compare-pdg', type=int, nargs='*', default=[11],
                         help='Particles (PDG) for the data-vs-MC peak comparison plot (default: 11 = electrons)')
+    parser.add_argument('--combined-data', action='store_true',
+                        help='Also write peak_vs_energy_data_<setups>.pdf with the data of all setups on one plot '
+                             '(different geometries: each setup keeps its own series and legend entry)')
     args = parser.parse_args()
     set_flagged(args.run)
     out_root = args.out or args.run / 'peak-vs-energy'
@@ -442,7 +456,8 @@ def main():
                 continue
             counts = process(selection_dir, out_root / args.selection / feature, feature, args.selection,
                              args.window, args.min_x_fraction if args.min_x_fraction is not None
-                             else default_min_x_fraction(feature), args.setups, writer, args.compare_pdg)
+                             else default_min_x_fraction(feature), args.setups, writer, args.compare_pdg,
+                             args.combined_data)
             print('%-55s fits per setup: %s' % (feature, counts))
     print('Output:', out_root)
 
