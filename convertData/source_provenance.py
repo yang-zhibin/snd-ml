@@ -15,8 +15,9 @@ SOURCE_DOMAINS = {
     4: "testbeam_mc_2024",
     5: "testbeam_data_2024",
     6: "testbeam_data_2023_h8",
+    7: "mc_muondis",
 }
-MC_DOMAINS = {1, 2, 4}
+MC_DOMAINS = {1, 2, 4, 7}
 REAL_DOMAINS = {3, 5, 6}
 TESTBEAM_DOMAINS = {4, 5, 6}
 UNAVAILABLE_ENERGY_GEV = -1.0
@@ -28,6 +29,7 @@ SAMPLE_TYPE_BY_DOMAIN = {
     4: "mc_testbeam",
     5: "real_testbeam",
     6: "real_testbeam",
+    7: "mc_muondis",
 }
 
 
