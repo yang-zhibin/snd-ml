@@ -151,7 +151,17 @@ def converter_arguments(job, directory):
     if int(row['source_domain_id']) in (4, 5, 6):
         args += ['--source-pdg-code', str(int(float(row['source_pdg_code']))),
                  '--source-energy-gev', row['source_energy_gev']]
+    if row.get('muondis_nucleon'):
+        # Per-event luminosity weights (convertData/muondis_weight.py); all columns are required.
+        for column in MUONDIS_WEIGHT_COLUMNS:
+            if not row.get(column):
+                raise ValueError(f'muonDIS weight column {column} is empty for {row["source_uid"]}')
+            args += ['--' + column.replace('_', '-'), row[column]]
     return args
+
+
+MUONDIS_WEIGHT_COLUMNS = ('muondis_nucleon', 'muondis_xsec_file', 'muondis_npp_sim', 'muondis_nmult',
+                          'muondis_nucleon_fraction', 'muondis_file_fraction')
 
 
 def verify_inputs(job):

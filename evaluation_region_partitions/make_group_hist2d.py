@@ -40,7 +40,7 @@ def define_expression(dataframe, name: str, expression: str):
     return dataframe.Define(name, expression), name
 
 
-def book_histogram2d(dataframe, pair, pair_cfg, x_column, y_column):
+def book_histogram2d(dataframe, pair, pair_cfg, x_column, y_column, weight=None):
     """Shared lazy 2D filling; profiles are derived from the binned TH2."""
     model = ROOT.RDF.TH2DModel(
         f"h2_{pair}",
@@ -52,6 +52,8 @@ def book_histogram2d(dataframe, pair, pair_cfg, x_column, y_column):
         float(pair_cfg["y_min"]),
         float(pair_cfg["y_max"]),
     )
+    if weight:
+        return dataframe.Histo2D(model, x_column, y_column, weight)
     return dataframe.Histo2D(model, x_column, y_column)
 
 

@@ -8,6 +8,7 @@ import math
 import time
 from analysis.analyses.snd_analysis_2024_0mu.sciFiTools import selectHits, getSumDensity
 import numpy as np
+import muondis_weight
 
 from hit_time_selection import (
     apply_first_arrival_time0 as apply_muon_first_arrival_time0,
@@ -1623,6 +1624,9 @@ def main(args):
         ("vetoHitTime_earlist_veto3", 'd'), ("vetoHitTime_latest_veto3", 'd'),
     ]
     branches.extend(scifi_cluster_scalar_dtypes())
+    muondis_weighter = muondis_weight.from_args(args)
+    if muondis_weighter is not None:
+        branches.extend(muondis_weight.BRANCHES)
     branch_names = [name for name, _ in branches]
     if len(branch_names) != len(set(branch_names)):
         raise RuntimeError("Duplicate scalar branch name in feature schema")
@@ -1844,6 +1848,9 @@ def main(args):
                 branch_vars["nSecondaryRaw"][0] = n_secondary_raw
                 branch_vars["nSecondary"][0] = n_secondary
                 record_timing(timing, timing_counts, "event.muonDIS_truth", step_start)
+            if muondis_weighter is not None:
+                for name, value in muondis_weighter.values(getattr(raw_tree, "MCTrack", None)).items():
+                    branch_vars[name][0] = value
             
             
         
@@ -1956,6 +1963,7 @@ if __name__ == "__main__":
     parser.add_argument("-t", "--type", dest='type', help='data type, MC or real', required=True)
     parser.add_argument("--tree-name", default="cbmsim", help="Input event-tree name (default: cbmsim)")
     parser.add_argument("--source-domain-id", type=int, default=0)
+    muondis_weight.add_arguments(parser)
     parser.add_argument("--source-pdg-code", type=int)
     parser.add_argument("--source-energy-gev", type=float)
     parser.add_argument("--source-uid", default="")

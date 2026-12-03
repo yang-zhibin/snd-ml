@@ -197,14 +197,19 @@ def fill(plan):
         for stratum in evidence['strata']:
             for selection,expression in plan['plot_settings']['histograms']['selections'].items():
                 df=frame(plan,stratum,expression);pending=[]
+                # Optional per-event weight (e.g. muonDIS luminosity weights); counts stay unweighted.
+                event_weight=plan['plot_settings']['histograms'].get('event_weight')
+                weight=None
+                if event_weight:
+                    weight='__event_weight';df=df.Define(weight,'static_cast<double>('+str(event_weight)+')')
                 for name in features:
                     key='/'.join(('1d',name,selection));cfg=resolved[key]
                     valid,column,selected=feature_frame(df,name,cfg)
-                    pending.append((key,cfg,selected,valid.Count(),book_histogram(valid,name,cfg,column)))
+                    pending.append((key,cfg,selected,valid.Count(),book_histogram(valid,name,cfg,column,weight)))
                 for name,pair in pairs.items():
                     key='/'.join(('2d',name,selection));cfg=resolved[key]
                     valid,x,y,selected=pair_frame(df,name,pair,features)
-                    pending.append((key,cfg,selected,valid.Count(),book_histogram2d(valid,name,cfg,x,y)))
+                    pending.append((key,cfg,selected,valid.Count(),book_histogram2d(valid,name,cfg,x,y,weight)))
                 for key,cfg,selected,valid,result in pending:
                     count=int(valid.GetValue()); total=int(selected.GetValue())
                     is2d=key.startswith('2d/')

@@ -135,8 +135,10 @@ def histogram_model(feature: str, feature_cfg: dict):
     return ROOT.RDF.TH1DModel(f"h_{safe_name(feature)}", "", n_bins, x_min, x_max)
 
 
-def book_histogram(dataframe, feature: str, feature_cfg: dict, column: str):
+def book_histogram(dataframe, feature: str, feature_cfg: dict, column: str, weight: str = None):
     """Shared lazy ROOT filling entry point for legacy and plugin campaigns."""
+    if weight:
+        return dataframe.Histo1D(histogram_model(feature, feature_cfg), column, weight)
     return dataframe.Histo1D(histogram_model(feature, feature_cfg), column)
 
 
