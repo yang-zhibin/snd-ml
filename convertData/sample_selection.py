@@ -24,7 +24,7 @@ def normalized_sample_type(value):
     return str(value or "").strip().lower()
 
 
-MC_SAMPLE_TYPES = frozenset({"mc", "mc_data", "mc_ve", "mc_vm", "mc_neutrino", "mc_muon", "mc_muondis", "mc_testbeam"})
+MC_SAMPLE_TYPES = frozenset({"mc", "mc_data", "mc_ve", "mc_vm", "mc_neutrino", "mc_muon", "mc_muondis", "mc_neutral_hadron", "mc_testbeam"})
 REAL_SAMPLE_TYPES = frozenset({"real", "real_data", "real_testbeam", PASSING_MUON_REAL_DATA})
 
 

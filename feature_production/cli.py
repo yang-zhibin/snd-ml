@@ -104,7 +104,7 @@ def make_plan(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dataset',choices=['mc-neutrino','testbeam','real-data','mc-muon'],required=True)
+    parser.add_argument('--dataset',choices=['mc-neutrino','testbeam','real-data','mc-muon','mc-neutral-hadron'],required=True)
     parser.add_argument('--plugin',default='silvia',help='Plugin name or directory')
     parser.add_argument('--parameters',default='{}')
     parser.add_argument('--sample',choices=['small','full'],default='small')

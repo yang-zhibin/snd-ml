@@ -8,7 +8,7 @@ from engine import ROOT, load_events, event_key, read_json
 from selected_hits import SelectedHitWriter
 
 PHYSICS_DATASETS = ('mc-neutrino', 'testbeam', 'real-data')
-DATASETS = PHYSICS_DATASETS + ('mc-muon',)
+DATASETS = PHYSICS_DATASETS + ('mc-muon', 'mc-neutral-hadron')
 # Both preparation and execution are intentionally limited to development-sized inputs.
 MAX_SAMPLE_BYTES = 256 * 1024 * 1024
 SAMPLE_TYPES = {
@@ -16,6 +16,7 @@ SAMPLE_TYPES = {
     'testbeam': {'mc_testbeam', 'real_testbeam'},
     'real-data': {'real_data'},
     'mc-muon': {'mc_muon', 'mc_muondis'},
+    'mc-neutral-hadron': {'mc_neutral_hadron'},
 }
 
 
