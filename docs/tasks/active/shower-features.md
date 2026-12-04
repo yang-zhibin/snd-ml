@@ -1535,3 +1535,541 @@ LCG107 Python3.11.9 preflight on lxplus9105 passed. Main launcher command
 `python3 /afs/cern.ch/work/z/zhibin/snd-ml/docs/tasks/manage_task.py --check-handoff shower-features`
 and git diff --check passed before publication. This checkpoint is committed
 and pushed separately. The single Next action remains unchanged and unstarted.
+
+### 2026-11-24T12:00:00+01:00 — shape-full-v12 recovery and 20 fb^-1 audit builder (svicenti)
+
+shape-full-v12 (commit 7747bc2): 1865/1866 sources on 2026-11-23; source 1270 failed
+on worker b9g18p8447 (SNDSW not found). Rerun rejected because histograms.yaml had
+changed after launch; launch-time yaml reconstructed from plan.json (plan diff empty),
+backups ~/histograms.yaml.shape-full-v12 and ~/histograms.yaml.ymax. Rerun completed
+source 1270; ranges then killed by SYSTEM_PERIODIC_REMOVE at the 60 min default
+(jobs 13224140, 13224216). Profile config.v8+.yaml now has set-resources
+ranges/histograms "8h", plots "4h" (bare numbers are parsed as seconds by
+Snakemake 9.17). Backup config.v8+.yaml.bak-20261124. Stale jobs 13224193/13224240
+to be removed by user before relaunch in tmux on lxplus926.
+
+Rewrote feature_plugins/silvia/build_audit.py: builds yield audit from a completed
+shape run (plan.json + config/coverage.json), populations ve (nu12) / vm (nu14) across
+all geometries, nominal reference_data target --target-lumi (default 20 fb^-1), only
+populated (group, geometry) pairs, validated with production validate_coverage.
+Tested on shape-large-v1 with --allow-capped: PASS (80 pairs, scale 20/300).
+Open issue: --normalization yield changes conversion_signature and --reuse-sources
+rejects a different normalization (feature_production/cli.py:78-90), so a yield run
+currently requires full reconversion (option A) or a code change (option B, discuss
+with Zhibin). Next action: after shape-full-v12 finishes, run build_audit.py on it.
+
+### 2026-11-24T15:10:00+01:00 — shape-full-v12 relaunch and yield-reuse branch (svicenti)
+
+tmux server on lxplus926 died (stale socket /tmp/tmux-182858/default); controller gone,
+orphan ranges.3 job 13224247 removed by user. build_audit.py restored to 7747bc2 in this
+checkout (workers check plan code hashes; WIP saved as ~/build_audit.py.wip-20261124).
+Relaunch in tmux session `shape-v12` (started via systemd-run --scope --user) failed with
+LockException: stale .snakemake/locks/0.{input,output}.lock from 11:35. Needs --unlock,
+then same command; log ~/shape-full-v12-relaunch-20261124.log.
+
+Worktree ../snd-ml-audit, branch task/silvia-yield-audit (uncommitted): option B in
+feature_production/cli.py — normalization/audit moved from conversion_signature to
+histogram_signature; --reuse-sources checks only campaign_sha256, plugin, converter code;
+plan records reused_source_normalization. Tests: test_campaign 10/10, test_plugin and
+test_batch OK; test_root_plots fails at import (circular `cli` import) also on 7747bc2.
+build_audit.py moved to feature_production/tools/ because every *.py under
+feature_plugins/silvia/ is in the plugin identity (plugin.source_hashes): editing it there
+would block reuse of shape-full-v12. Re-tested on shape-large-v1 --allow-capped: PASS, 80 pairs.
+Yield reuse must be launched from this checkout (plan code paths are absolute).
+Zhibin not yet asked/answered about option B.
+Next action: --unlock shape-full-v12 and relaunch; when plots/complete.json exists, build
+the 20 fb^-1 audit with feature_production/tools/build_audit.py.
+
+2026-11-24T15:40+01:00: first relaunch ran in a VS Code terminal (not tmux); user stopped it,
+removed job 13231004, relaunched inside tmux `shape-v12` on lxplus926. Controller confirmed as
+child of the tmux pane; ranges.3 submitted as HTCondor 13231048 at 15:38 (runtime limit 8h).
+Snakemake log .snakemake/log/2026-11-24T153846.651546.snakemake.log, no errors at submission.
+Status: `tmux ls; condor_q; tail -3 ~/shape-full-v12-relaunch-20261124.log`; done when
+plots/complete.json exists.
+
+### 2026-11-25T09:30+01:00 — shape-full-v12 status check (svicenti)
+
+Not finished. On lxplus926 the tmux server is gone again ("no server running on
+/tmp/tmux-182858/default"); no snakemake controller process. HTCondor 13231048
+(ranges.3) HELD since 2026-11-24 16:35 after 54 min: "Job has gone over cgroup memory
+limit of 3000 megabytes. Last measured usage: 5976 megabytes" (HoldReasonCode 34).
+Rule resources were mem_mb=2500; profile set-resources only set runtime. No
+config/complete.json or plots/ under the shape-full-v12 output. Fix before relaunch:
+add mem_mb (e.g. 8000) for ranges (and probably histograms/plots) in
+profiles/htcondor/config.v8+.yaml, condor_rm 13231048, --unlock, relaunch in tmux.
+2026-11-25T~10:00: relaunch blocked on lxplus926: CVMFS sft.cern.ch broken on the node
+("Transport endpoint is not connected"; cvmfs_config probe sft.cern.ch Failed). Relaunch
+must be done from another lxplus node (outputs/profile are on AFS; tmux runs on that node).
+2026-11-25T~10:30: relaunched on lxplus982 (CVMFS OK) in tmux `shape-v12` (systemd-run --scope
+--user). condor_rm 13231048 done. Profile config.v8+.yaml set-resources now also mem_mb:
+ranges 8000, histograms 8000, plots 4000. Unlock must use --directory <run dir> (cli.py:152
+runs snakemake with cwd=plan.json parent); a mistaken unlock left an empty
+mc-neutrino/.snakemake (created 2026-11-25 10:02, safe to delete). Dry-run: 4 jobs. Launch:
+`./run_shower_features.sh --dataset mc-neutrino --plugin silvia --sample full --normalization
+shape --batch --run shape-full-v12 2>&1 | tee ~/shape-full-v12-relaunch-20261125.log`.
+ranges.3 = HTCondor 13232108 (RequestMemory 9000, idle at check). Status: on lxplus982
+`tmux attach -t shape-v12`; `condor_q`; done when shape-full-v12/plots/complete.json exists.
+Next action: when complete, build 20 fb^-1 audit; then commit option B (Zhibin approved
+2026-11-25) on task/silvia-yield-audit; then EOS testbeam access.
+
+### 2026-11-25 — Option B committed and pushed; EOS testbeam access (svicenti)
+
+Zhibin approved option B (chat 2026-11-24 20:16: normalization should be computed after
+conversion; asked for a commit to review). Commit ee3a554 on task/silvia-yield-audit
+(worktree ../snd-ml-audit), pushed to origin/task/silvia-yield-audit (no PR opened).
+Tests on lxplus982, LCG107 Python 3.11.9 (run as `python3 feature_production/tests/<t>.py`):
+test_campaign 10/10, test_plugin 10/10, test_batch 10/10 OK; test_root_plots import error
+(circular `from cli import find_snakemake`, cli.py:13, present on 7747bc2 too).
+Code check: distributions.py applies scale from plan normalization; source metadata check
+is only campaign_sha256 + audit_source_id, so shape sources are valid for yield.
+Caveat: with option B code, plan of an existing shape run differs (conversion_signature),
+so relaunching shape-full-v12 must stay on this checkout (7747bc2 code), not option B.
+EOS: Zhibin granted read on /eos/user/z/zhibin/TestBeam/binary_full_v1/cutflows;
+verified from svicenti (ls + read of ROOT header OK).
+Next action: when shape-full-v12 plots/complete.json exists, build 20 fb^-1 audit with
+../snd-ml-audit/feature_production/tools/build_audit.py and launch yield run from
+../snd-ml-audit with --normalization yield --exposure-manifest <audit> --reuse-sources <shape-full-v12>.
+
+### 2026-11-25 — testbeam full check-access: 3 missing 2023 H8 cutflows (svicenti)
+
+`./run_shower_features.sh --dataset testbeam --plugin silvia --sample full --run
+testbeam-full-v1 --check-access` on lxplus982: 475 sources, campaign 14272232a080...;
+failed "Source is missing or unreadable" on unified_tb23_src_18ef455f032606efb0ea.
+Not access: directory readable but empty. Audit of digi/geo/cutflow paths in all three
+testbeam catalogues (the only inputs worker.py/sources.py use): 2024 MC 75/75 OK,
+2024 data 15/15 OK, 2023 H8 382/385 OK. Missing selected_entries.root (catalogue still
+claims selected events) for unified_tb23_src_18ef455f032606efb0ea (run_100639 raw-0015,
+pi- 300 GeV, 269 sel), unified_tb23_src_b84cfe755b5426cc5f7a (run_100639 raw-0052,
+pi- 300 GeV, 269 sel), unified_tb23_src_e6dcbc75b5f52d5fa85f (run_100636 raw-0008,
+pi+ 180 GeV, 562 sel). Raw inputs exist. Unused feature_scifi_cluster_v1 paths also missing
+for 4 sources (not a blocker). EOS user cutflows access OK. Needs Zhibin to regenerate the
+3 selection indices or remove them from the catalogue; no catalogue edits by us.
+
+### 2026-11-25T11:10 — testbeam small blocked by output-root lock (svicenti)
+
+Testbeam small check-access PASS (25 sources, campaign 43c8d71a...; SNDSW preflight PASS),
+dry-run 29 jobs. Launch `... --sample small --batch --run testbeam-small-v1` sat 35 min
+after the condor lines: cli.py (pid 3445812, lxplus982) blocked in flock on
+<output-root>/.production.lock, which cli.py:159-195 holds for the whole Snakemake
+execution of shape-full-v12. Only one run per --output-root can execute at a time.
+Workaround: separate --output-root for concurrent runs (e.g.
+/afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam). Also implies the
+yield run (same root) must wait for shape-full-v12 to end anyway.
+
+### 2026-11-25T11:20 — testbeam-small-v1 batch run: MC 2024 validation failures (svicenti)
+
+Relaunched with separate output root: `./run_shower_features.sh --dataset testbeam --plugin
+silvia --sample small --batch --run testbeam-small-v1 --output-root
+/afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam` (lxplus982, tmux
+`testbeam`), Snakemake log .snakemake/log/2026-11-25T110940.534776.snakemake.log.
+Batch works. 14/25 sources OK: all 2023 H8 data (4), all 2024 data (8), MC 2024 e- 150/200.
+11/25 fail in convertData/validate_unified_shower_feature_file.py, all testbeam_mc_2024
+(cutflows /eos/user/z/zhibin/TestBeam/binary_full_v1/cutflows, first run with access):
+- "identity cutflow has N rows, expected M": src 12 e-100 (1200/18000), 15 e-250 (240/360),
+  16 e-300 (240/360), 17 e-50 (960/1000), 19 pi150 (360/600), 22 pi250 (200/360),
+  23 pi300 (240/360), 24 pi50 (252/600)
+- "source PDG/energy mismatch in 20/20 entries": src 18 pi+100, 20 pi+180, 21 pi+200
+Per-source logs: <run>/logs/source-<i>.log. Catalogue/cutflow consistency is Zhibin's
+product: reported to him; no catalogue edits, no relaunch. Run stopped with WorkflowError.
+
+### 2026-11-25T15:45+01:00 — shape-full-v12: ranges OOM root cause; finish as single HTCondor job (svicenti)
+
+tmux on lxplus982 died again (controller gone); HTCondor 13232108 (ranges) HELD 12:01 after
+1h43: 17.9 GB > 9 GB. Cause: in shape-full-v12 every source has its own geometry
+(1866 distinct), so coverage() makes 4 x 1866 = 7464 strata and resolve()/fill() build one
+JIT-compiled RDataFrame per stratum. Profiled on lxplus982 (60 sources, 240 strata):
+~0.5 s and ~2.45 MB never-freed JIT memory per stratum -> ranges ~19 GB, ~1h15; fill
+same graphs plus histograms (more). Not a data-size issue (features.root ~0.5 MB each).
+No code change (distributions.py is hashed in plan.json; changing it would require a new
+--run with --reuse-sources). Cleanup: condor_rm 13232108, removed stale locks and
+incomplete marker in shape-full-v12/.snakemake, removed stray mc-neutrino/.snakemake.
+Submitted one HTCondor job 13233086 (40 GB -> 42 GB/14 cpu, MaxRuntime 24h) running
+`run_shower_features.sh _worker plan.json {ranges,histograms,plots}` sequentially, no
+lxplus controller: logs/finish-20261125/{finish.sh,finish.sub,finish.out,finish.err,finish.log}
+(per-stage max RSS from /usr/bin/time -v in finish.err). Done when plots/complete.json exists.
+Follow-up for Zhibin: group strata per neutrino group for ranges (min/max are combined over
+geometries anyway) or isolate per-chunk subprocesses, to avoid O(n_geometries) JIT growth.
+lxplus926 CVMFS sft.cern.ch still broken at 15:30; use lxplus982 for LCG commands.
+
+### 2026-11-25T16:00+01:00 — testbeam small-v2 PASS; testbeam full-v2 launched as HTCondor DAG (svicenti)
+
+Worktree ~/snd-ml-testbeam on task/shower-features fdb7ee5 (Zhibin merge + testbeam fixes);
+main checkout left on 7747bc2 because MC job 13233086 runs its code. Plugin default ranges
+for testbeam (user's histograms.yaml [0,500] overrides NOT used). Output root
+/afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam.
+Root cause of repeated tmux deaths: lxplus kills user processes (incl. systemd-run --scope
+tmux) when the last login session on that node closes (tb-small tmux died at ssh exit).
+testbeam-small-v2: 29/29 steps, 25/25 sources validation_passed (incl. MC 2024), plots OK.
+Full check-access PASS (475 sources, campaign 61eaca7d...).
+testbeam-full-v2: plan written by dag-tools/write_plan.py (cli.py via runpy with the
+Snakemake call skipped), DAG by dag-tools/make_dag.py (source mem 2500/2h, retry 2;
+ranges/histograms 16 GB, plots 8 GB, 8h, retry 1), submitted from lxplus982 with LCG env:
+condor_submit_dag -import_env -maxjobs 40 -> DAGMan 13233139. No lxplus controller needed.
+Status: tail <run>/logs/dag/production.dag.dagman.out; condor_q -dag. Done when
+testbeam-full-v2/plots/complete.json exists. Rescue: condor_submit_dag production.dag
+(DAGMan uses production.dag.rescue001 automatically).
+
+### 2026-11-26 — shape-full-v12 done; testbeam-full-v2 done; plots y-axis fix; yield-20fb-v1 launched (svicenti)
+
+shape-full-v12 finished 2026-11-25 18:56 (ranges 1h32/19.9 GB, histograms 1h40/19.8 GB).
+testbeam-full-v2: 5 sources failed only on worker b9g02p4471 (sndlhc CVMFS broken), excluded
+in DAG submit files; rescue DAG 13234606 completed; plots-by-energy produced with
+feature_production/tools/plot_testbeam_by_energy.py (in ~/snd-ml-testbeam, uncommitted).
+Y-axis bug: plot_comparison.get_ymax floored ymax at 1 -> unit-area plots always to 1.35.
+Fixed (uncommitted) in this checkout and in ../snd-ml-audit; to propose to Zhibin.
+MC plots redone as run shape-full-v12-plots (--reuse-sources, histograms reused, plots only).
+Audit ~/shower-configs/audit-20fb.json (build_audit.py, validation PASSED; expected at 20 fb^-1:
+CC_nue 59.1, CC_numu 133.1, NC_nue 18.1, NC_numu 41.0). Reuse from another worktree fails
+(plan stores absolute repo paths in plugin source_hashes/code), so this checkout was
+fast-forwarded locally to ee3a554 (no push). Run yield-20fb-v1 plan written via
+dag-tools/write_plan.py; finishing job HTCondor 13234622 (40 GB) logs
+yield-20fb-v1/logs/finish/. Do not modify this checkout until it finishes.
+
+### 2026-11-26 — testbeam gap-1 cluster scalars; testbeam-full-v3-gap1 launched (svicenti)
+
+Worktree ~/snd-ml-testbeam, branch task/silvia-testbeam-plots (pushed). Tools added:
+plot_testbeam_by_energy.py (per-energy plots, iron excluded by default, adaptive x range),
+fit_testbeam_peaks.py (Gaussian peak vs E, cluster-1 density fractions, min-x 0.04),
+plot_testbeam_compare.py (e- 150 data vs pi 180 data, W). yield-20fb-v1 finished
+2026-11-26 13:09 (job 13234853, 26 GB; ranges/histograms ~50 min each, 19.8 GB).
+Cluster definitions: unprefixed scifi_* features use strict adjacency
+(scifi_plane_clustering, gap 0); silvia__* use gap_clusters.cluster_hits with
+max_missing_channels=1 (plugin parameters {}). Strict clustering fragments e- showers in
+data (cluster1 ~41 channels, 7% of hits vs ~170, 24% in MC); pion "zero" spike in
+cluster_total_count = non-interacting pions with 1-10 clusters (not zero clusters).
+Commit 177cfe0 declares the 178 remaining baseline scalars in the silvia schema, so all
+are exported with gap-1 clusters as silvia__<name> (191 plugin features).
+Run testbeam-full-v3-gap1 (plan via dag-tools/write_plan.py, source 4 converted locally as
+test: total clusters 236 -> 156, V cluster1 nhits 213 -> 264, total nhits unchanged);
+DAGMan 13235274 (474 sources, maxjobs 40, b9g02p4471 excluded). Done when
+testbeam-full-v3-gap1/plots/complete.json exists; then run the three testbeam tools on it.
+
+### 2026-11-28 — TB2024 electron run choice vs Riddhi Biswas 26th CM slides (svicenti)
+
+User wants 100 GeV e- data run replaced by the one in R. Biswas, 26th CM (23/9/2026), p.13/27:
+"10016" in the old tables is a typo for run 100916 (15 raw files on EOS testbeam_24).
+Catalogue testbeam_data_2024.csv (Zhibin) uses different runs for several energies:
+50 GeV 100933 (+100932, 26 evts) = slides; 100 GeV 100890 (1 file) vs slides 100916;
+150 100928 (only raw-0000) = slides; 200 100902 vs 100924; 250 100904 vs 100931;
+300 100905 vs 100927 (p.27) / 100926 (p.13). 100916 is not in the catalogue (no row, no
+cutflow); metadata real_data_testbeam_24_metadata.csv and master_sources.csv not readable
+by svicenti. Proposed: ask Zhibin to add/replace runs in the catalogue; no edits by us yet.
+
+### 2026-11-28 — electron data-vs-MC peak comparison (svicenti)
+
+~/snd-ml-testbeam commit (task/silvia-testbeam-plots, not pushed): fit_testbeam_peaks.py writes
+peak_vs_energy_data_vs_mc_electron.pdf per feature (e data vs e MC peak vs E + data/MC ratio,
+--compare-pdg). Run on lxplus982 (LCG107) for testbeam-full-v2: outputs under
+testbeam-full-v2/peak-vs-energy/selected/<cluster1 density|density_fraction H/V>/.
+Vertical cluster-1 density fraction data/MC ~0.46 (50), 0.27 (100, run 100890 flagged),
+0.61 (150), 0.78, 0.86, 0.92 (300). Data density has no fitted peak at 50/100 GeV.
+2026-11-28: same comparison produced for testbeam-clk500-d12-m12, -d20-m12, -d20-m20 (lxplus982,
+code ed68daa). Electron cluster-1 data/MC peak ratio, 150-300 GeV: density ~0.21-0.35 for full-v2
+and d12-m12, ~0.60-0.75 for d20-*; fractions improve too (vertical 0.73-0.89 for d20). d20-m12 and
+d20-m20 give identical peaks. 100 GeV (run 100890) has no data peak in densities for any run.
+
+### 2026-11-28 — yield-20fb-dssplit-v1: DS split selections at 20 fb^-1 (svicenti)
+
+Zhibin suggested `selections: no_ds: 'count_ds == 0'` + --reuse-sources. Config
+~/shower-configs/histograms-ds-split.yaml = checkout histograms.yaml with selections replaced by
+no_ds ('count_ds == 0', nue-like 0mu) and with_ds ('count_ds > 0', numu-like); 'selected' omitted
+(already in yield-20fb-v1-normL; ~20 GB per selection in ranges/histograms). Checkout yaml unchanged.
+Plan-writer recreated durably as ~/shower-configs/write_plan.py (runs cli.py, skips only the
+Snakemake call; needs FEATURE_DEV_SNAKEMAKE from .feature-dev-snakemake and LCG env with PYTHONPATH).
+Dry-run: 4 jobs, sources reused. Plan (lxplus982, main checkout ee3a554 + uncommitted plot_comparison):
+--dataset mc-neutrino --plugin silvia --sample full --normalization yield --exposure-manifest
+~/shower-configs/audit-20fb.json --reuse-sources .../mc-neutrino/shape-full-v12 --hist-config
+~/shower-configs/histograms-ds-split.yaml --batch --run yield-20fb-dssplit-v1.
+Finishing job HTCondor 13249400 (44 GB, 24h): <run>/logs/finish/{finish.sh,finish.sub,out,err,log}.
+Status: condor_q 13249400; tail <run>/logs/finish/finish.out. Done when
+yield-20fb-dssplit-v1/plots/complete.json exists. Do not modify this checkout until it finishes.
+
+### 2026-11-29 — DS split: two-selection job crashed; split into two runs (svicenti)
+
+13249400 (yield-20fb-dssplit-v1) ran on b9p36p3007 from 18:58, died 20:07 in ranges: "cling JIT
+session error: Cannot allocate memory" then segfault, exit 129, RSS 27 GB of 45 GB allocated.
+Not the slot limit: two selections double the per-stratum JIT frames (~15k for 7464 strata).
+Left as failed (no products). Replaced by one selection per run:
+yield-20fb-no-ds-v1 (~/shower-configs/histograms-no-ds.yaml) -> HTCondor 13249515
+yield-20fb-with-ds-v1 (~/shower-configs/histograms-with-ds.yaml) -> HTCondor 13249516
+Same plan command as before with --hist-config/--run changed; finish jobs 30 GB, logs
+<run>/logs/finish/. Done when each <run>/plots/complete.json exists. Do not modify this checkout.
+
+### 2026-11-29 — run100916 testbeam reruns (svicenti)
+
+Zhibin's update (origin/task/shower-features 5aaa98a: feature_dev/catalogues/testbeam_data_2024_run100916.csv,
+default in datasets.yaml; e- 100 GeV run100890 -> 15 files run100916, direct_input, 100k events each;
+SciFi clock-cycle options) checked: 29 rows, all inputs readable; 200/250/300 GeV still 100902/100904/100905
+(not Riddhi's 100924/100931/100927). Merged into ~/snd-ml-testbeam task/silvia-testbeam-plots -> 594f110
+(clean, not pushed). Default window without options is -0.5 1.2 (= full-v2 behaviour).
+Plans via ~/shower-configs/write_plan.py from ~/snd-ml-testbeam, output root shower-features-testbeam:
+- testbeam-full-v4-run100916: --sample full (as full-v2): 489 sources -> DAGMan 13249520
+- testbeam-clk500-d20-m20-run100916: --sample small --files-per-group 3 --events-per-file 500
+  --scifi-data-window-cycles -0.5 2.0 --scifi-mc-window-cycles -0.5 2.0 (as clk500-d20-m20): 66 sources -> DAGMan 13249519
+DAGs by new ~/shower-configs/make_dag.py (source 4 GB/6 h retry 2; ranges/histograms 16 GB, plots 8 GB, 8 h),
+submitted from lxplus982 with LCG env: condor_submit_dag -import_env -maxjobs 40.
+Status: condor_q -dag; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+Then: plot_testbeam_by_energy.py and fit_testbeam_peaks.py on both. Do not modify ~/snd-ml-testbeam meanwhile.
+2026-11-29 11:20: testbeam-clk500-d20-m20-run100916 DONE (DAG exited 0 at 10:33); plots-by-energy and
+peak-vs-energy produced (lxplus982, 594f110). e- 100 GeV data now fits in all four cluster-1 features:
+data/MC 0.91-0.93 (was 0.33-0.36 for fractions, no peak for densities with run100890); data N=1497 vs 454.
+Other energies unchanged. full-v4: 468/489 sources at 11:15. MC no-ds/with-ds still in ranges (RSS 14/19 GB).
+2026-11-29 11:30: fit_testbeam_peaks.py run100890 note now conditional on plan.json partition (commit in
+~/snd-ml-testbeam, not pushed). feature_production/tools/*.py are not in plan['code'], so tool edits do not
+affect running jobs. Regenerated peak-vs-energy for clk500-d20-m20-run100916 (no note) and clk500-d20-m20
+(note kept). full-v4 will get the tools when it finishes.
+
+### 2026-11-29 — DS split done; clean yield plots (svicenti)
+
+yield-20fb-no-ds-v1 (13249515) and yield-20fb-with-ds-v1 (13249516) finished (plots done 12:54 / 12:33).
+User asked to remove the info box ("Audited luminosity yields..., Region, Selection") and the yield values
+from the legend of the yield MC plots. evaluation_region_partitions/plot_comparison.py (uncommitted, main
+checkout): new plot options show_info_box (default true) and legend_values (default true); defaults keep old
+behaviour. Config ~/shower-configs/plotting-clean.yaml sets both false. Plots-only reruns (histograms reused,
+reuse_histograms set) via write_plan.py with --plot-config plotting-clean.yaml:
+yield-20fb-v1-clean (reuse yield-20fb-v1-normL) -> 13250105; yield-20fb-no-ds-clean -> 13250106;
+yield-20fb-with-ds-clean -> 13250107 (16 GB, logs <run>/logs/finish/). Done when <run>/plots/complete.json.
+2026-11-29 13:40: plot_comparison.py gains plot.feature_overrides.<feature> (axis_title, legend_position, legend_text_size;
+display only). plotting-clean.yaml: scifi_other_clusters_qdc_fraction -> title "Other cluster QDC fraction", legend
+top-left [0.15,0.68,0.45,0.88] size 0.03; scifi_cluster_qdc_per_hit -> "Cluster QDC per hit" (= total cluster QDC /
+total clustered hits, both views, event level). Plots-only reruns *-clean-v2 (reuse normL / no-ds-v1 / with-ds-v1):
+HTCondor 13250111/13250112/13250113 (initialdir points to the *-clean folder; harmless, all paths absolute).
+2026-11-30: fit_testbeam_peaks.py --combined-data (commit in ~/snd-ml-testbeam, not pushed) -> peak_vs_energy_data_W_Fe.pdf
+(W e-/pi data + Fe 2023 H8 pi data, separate series). Run on testbeam-clk500-d20-m20-run100916. Horizontal density
+fraction peaks: e- W 0.19-0.31; pi+ Fe 0.11 (100), 0.11 (140), 0.15 (180); pi- W 180 0.13; pi+ W 180 and pi- Fe 300:
+no fitted peak (small sample).
+2026-11-30: testbeam-full-v2 peak fits regenerated with --min-x-fraction 0.02 --combined-data into
+testbeam-full-v2/peak-vs-energy-minx002/ (originals kept). Reason: e- 50 GeV data fraction peak ~0.06 sits at the 0.04
+cutoff, fit mean pinned to window edge -> has_peak 0. With 0.02: H fraction 50 GeV 0.080 (data/MC 0.29), V 0.133.
+
+### 2026-12-01 — DS-hit cut optimisation, FOM scan at 20 fb^-1 (svicenti)
+
+New tool feature_production/tools/ds_cut_fom.py (uncommitted). Events: shape-full-v12 sources
+(1866), weights from yield-20fb-v1-normL/plots/normalization.json (per group, geometry); group from pdgCode.
+Cut count_ds <= t, t = 0..30 step 0.2. FOM = eff_S/(a/3 + sqrt(B)), a = 3 (user definition); Punzi a/2
+also in CSV. Signal CC_nue; background CC_numu + NC_nue + NC_numu; eff_S denominator = CC_nue after
+production preselection. Command (LCG, lxplus926): python3 feature_production/tools/ds_cut_fom.py --run
+.../mc-neutrino/yield-20fb-v1-normL --output /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-plots/ds-cut-fom-20fb
+(outputs fom_ds_cut.{pdf,png}, fom_scan.csv, summary.json, events.npz cache). Totals match audit
+(CC_nue 59.10, CC_numu 133.10, NC_nue 18.06, NC_numu 40.98).
+Result: optimum count_ds <= 6 (FOM 0.0713, eff_S 0.583, S 34.5, B 51.5) vs count_ds == 0 (FOM 0.0532,
+eff_S 0.360, S 21.3, B 33.2). Punzi a/2 gives the same optimum. Cause: CC_numu jumps at count_ds = 7
+(0-6: 0.9-1.2 events per bin; 7: 20.6 events), i.e. through-going muon hitting the 7 DS planes.
+Remaining background at t = 6 is NC-dominated (NC_numu 30.0, NC_nue 10.7, CC_numu 10.9).
+Next action: user decides whether to adopt count_ds <= 6 (or check signal = CC+NC nue) before rerunning yield plots.
+2026-12-01: rerun with --step 0.01 (3001 points, same full-MC events.npz cache from shape-full-v12, 172682 events)
+-> (deleted; superseded below). Same optimum: FOM
+0.0713 constant on 6.00 <= t < 7.00 (count_ds is integer). The small-sample run shape-large-v1-ymax01 is not used.
+2026-12-01: shower-features-plots/ds-cut-fom-* folders deleted by user. Canonical scan rerun from ROOT (full MC,
+step 0.01) -> /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/ds-cut-fom-20fb-step001.
+2026-12-01: user renamed ds-cut-fom-20fb-step001 -> shower-features/mc-neutrino/ds-cut-fom-20fb (step 0.01).
+count_ds is integer, so step 1 suffices (user decision): .../mc-neutrino/ds-cut-fom-20fb-step1 (31 points, markers,
+same full-MC events.npz). Optimum unchanged: count_ds <= 6.
+
+### 2026-12-01 — Testbeam MC FOM scan: horizontal cluster 1 density fraction (svicenti)
+
+New tool feature_production/tools/testbeam_fom_scan.py (uncommitted). Run testbeam-full-v4-run100916 (full,
+594f110), all MC sources (2412 events per particle/energy). Signal MC e- (pdg 11), background MC pi+ (pdg 211),
+raw MC counts (shape-only run, no exposure). Cut silvia__scifi_horizontal_cluster1_density_fraction >= t,
+t = 0..1 step 0.01, same FOM eff_S/(a/3+sqrt(B)), a = 3. Sentinel -999 kept in denominators. pi 180 GeV skipped
+(no e- MC). Output: <run>/fom-h-cluster1-density-fraction/{fom_scan,best_cut_vs_energy}.{pdf,png},
+fom_scan.csv, summary.json, events.npz. Best t: 50 0.21, 100 0.28, 150 0.27, 200 0.22, 250 0.21 (Punzi 0.18),
+300 0.21; eff_S 0.70-0.90, eff_B 0.14-0.36. FOM plateau ~0.21-0.28 at 100-150 GeV.
+Next action: user to decide whether raw MC counts are the right B (vs normalizing pions to data rates).
+2026-12-01: same scan on testbeam-clk500-d20-m20-run100916 (small, SciFi window -0.5 2.0), --fom-only (new option,
+FOM panel only). MC events 852-1360 per particle/energy, e-/pi sizes not equal. Output
+<run>/fom-h-cluster1-density-fraction/. Best t: 50 0.21, 100 0.28 (Punzi 0.21), 150 0.27, 200 0.23, 250 0.18, 300 0.21.
+2026-12-01: data version (user choice: same energy, different detector). testbeam_fom_scan.py gains
+--signal-family/--background-family/--signal-label/--background-label (MC rerun identical). clk500-d20-m20-run100916:
+signal testbeam_data_2024 e- (W), background testbeam_data_2023_h8 pions (Fe); common energies 100 (pi+), 300 (pi-).
+Output <run>/fom-h-cluster1-density-fraction-data/. Best t: 100 GeV 0.21 (eff_S 0.69, eff_B 0.048, FOM 0.073);
+300 GeV 0.00 (no cut). Caveat: 87-95% of 2023 Fe pion data have sentinel -999 (no horizontal cluster 1) vs
+0.1-4% of e- data, so background rejection comes mostly from cluster existence, not the cut. Not a reliable optimum.
+2026-12-01: user renamed MC output to <run>/fom-h-cluster1-density-fraction-mc; data same-energy folder removed by user.
+testbeam_fom_scan.py gains --pairs (signal:background energies). Data pairs (user request, from peak-vs-energy
+W+Fe plot): 2024 W e- vs 2023 H8 Fe pi+ -> <run>/fom-h-cluster1-density-fraction-data-pairs/. Best t:
+e100/pi100 0.21 (eff_S 0.69, eff_B 0.048), e150/pi140 0.17 (0.75, 0.057), e200/pi180 0.13 (0.87, 0.047).
+No-cluster (sentinel) fraction in Fe pions 0.87-0.93 vs e- <0.01: background mostly removed by cluster existence.
+2026-12-01: testbeam_fom_scan.py explicit mode (--signal-sample family:pdg:E, --background-samples list; each alone
++ combined). e- 200 GeV data (2024 W, 1500) vs pi180: pi- 2024 W (500, 39 no-cluster), pi+ 2023 Fe (1500, 1397
+no-cluster), combined. Step 0.001 -> <run>/fom-h-cluster1-density-fraction-data-e200-pi180/. Best t: pi- W 0.126
+(eff_S 0.88, eff_B 0.60, FOM 0.048), pi+ Fe 0.148 (0.82, 0.040, 0.094), combined 0.126 (0.88, 0.19, 0.044).
+FOM within 2% of max for t ~0.07-0.15 in all three: flat optimum. Not shown in plot: 2024 W pi+ 180 (1500 events).
+2026-12-01: three data trends, step 0.001 (testbeam_fom_scan.py --trend 'label|signal|bkg1+bkg2'):
+<run>/fom-h-cluster1-density-fraction-data-trends-step0001/. Best t: e100/pi+100 Fe 0.201 (98%: 0.167-0.228);
+e150/pi+140 Fe 0.167 (0.165-0.202); e200/(pi-180 W + pi+180 Fe) 0.126 (0.067-0.147, eff_B 0.19, dominated by W pi-).
+
+### 2026-12-01 — other_density_fraction MC study (svicenti)
+
+New tool feature_production/tools/other_density_fraction_study.py (uncommitted). other_density_fraction =
+1 - (f_V1+f_V2+f_H1+f_H2) of silvia density fractions (same total-density denominator) = density of clusters
+ranked >= 3 per view / total density, analogue of scifi_other_clusters_qdc_fraction; no reproduction needed.
+Full MC shape-full-v12, weights yield-20fb-v1-normL; 6/172682 events undefined.
+Output .../mc-neutrino/other-density-fraction-study/. Medians (count_ds<=6): CC_nue 0.15, CC_numu 0.48,
+NC_nue 0.35, NC_numu 0.43. FOM (signal CC_nue, cut <= t, eff vs all CC_nue): presel t=0.27 FOM 0.084;
+count_ds<=6 t=0.27 FOM 0.094 (eff_S 0.47, B 16.0) vs 0.071 without. Same scan on other QDC fraction:
+presel t=0.36 FOM 0.092; count_ds<=6 t=0.35 FOM 0.101 (eff_S 0.39, B 8.2). Density version does not beat QDC alone.
+2026-12-01: other_density_fraction yield plot like the other variables (user request: no cuts, full MC, 20 fb^-1).
+Configs ~/shower-configs/histograms-other-density.yaml (include_baseline/plugin false, selection selected:'true',
+one feature other_density_fraction via RDataFrame expression, 25 bins [0,1] as other QDC fraction; expression
+validated vs numpy on sources 0-4, diff 0) and plotting-clean-other-density.yaml (= plotting-clean + override).
+Plan (lxplus926, main checkout): python3 ~/shower-configs/write_plan.py feature_production/cli.py --dataset
+mc-neutrino --plugin silvia --sample full --normalization yield --exposure-manifest ~/shower-configs/audit-20fb.json
+--reuse-sources .../mc-neutrino/shape-full-v12 --hist-config ~/shower-configs/histograms-other-density.yaml
+--plot-config ~/shower-configs/plotting-clean-other-density.yaml --batch --run yield-20fb-other-density-v1
+(campaign 02d9dfec..., 1866 sources). Finish job HTCondor 13268460 (16 GB, 24 h), logs <run>/logs/finish/.
+Status: condor_q 13268460; tail <run>/logs/finish/finish.out. Done when <run>/plots/complete.json exists;
+plot at <run>/plots/1d/other_density_fraction/selected/plot.pdf. Do not modify this checkout until it finishes.
+2026-12-02: DONE. Finish job 13268460 terminated normally 2026-12-01 19:04 (return 0; ranges 16:03-17:40, histograms
+-19:04, plots 19:04:44). complete.json present; plot.pdf + summary.csv in <run>/plots/1d/other_density_fraction/selected/.
+2026-12-02: other_density_fraction full MC normalized to 1 per class (unweighted, no cuts, 25 bins [0,1], overflow
+folded). Study output dir was empty (events.npz missing), so reran other_density_fraction_study.py --run
+.../yield-20fb-v1-normL --output .../mc-neutrino/other-density-fraction-study (rebuilt events.npz, summary, FOM scans);
+then odf_norm1.py (copied into that dir) -> other_density_fraction_full_mc_norm1.{pdf,png}. Medians: CC_nue 0.16,
+CC_numu 0.38, NC_nue 0.31, NC_numu 0.38. Pipeline-style alternative (not run): same write_plan command with
+--normalization shape, no exposure manifest, new run name.
+2026-12-02: other_density_fraction yield plot with count_ds <= 6 (user request). New tool
+feature_production/tools/odf_cut_plot.py (uncommitted): fills from other-density-fraction-study/events.npz with the
+run's resolved binning and draws with plot_comparison.draw_overlay (run plot settings). No-cut histograms validated vs
+run hist_yield (max bin diff < 1e-12). Output (outside plots/ to keep its receipt intact):
+yield-20fb-other-density-v1/extra-plots/other_density_fraction/count_ds_le6/{plot.pdf,plot.png,summary.csv,validation.json}.
+Yields after cut (eff): CC_nue 34.46 (0.58), CC_numu 10.92 (0.08), NC_nue 10.65 (0.59), NC_numu 29.95 (0.73).
+Weighted means: CC_nue 0.19, CC_numu 0.50, NC_nue 0.41, NC_numu 0.46.
+Background MC note: pipeline only catalogues mc-muon = mc_muon_up.csv (15 passing-muon files, luminosity unvalidated).
+No catalogue for /eos/experiment/sndlhc/MonteCarlo/NeutralHadrons (FTFP_BERT, QGSP_BERT_HP_PEN) or MuonBackground/muonDis.
+2026-12-02: yield-20fb-ds-le6-density-v1 (user request: density fractions, count_ds <= 6, full MC, 20 fb^-1).
+Config ~/shower-configs/histograms-density-fraction-ds-le6.yaml (selection ds_le6 'count_ds <= 6'; V1/V2/H1/H2 density
+fractions + other_density_fraction, all 25 bins [0,1]); plot config plotting-clean-other-density.yaml. Plan written on
+lxplus926 (this checkout) with FEATURE_DEV_SNAKEMAKE=$(cat .feature-dev-snakemake), same write_plan command as
+yield-20fb-other-density-v1 with --hist-config/--run changed. Finish job HTCondor 13278911 (16 GB, 24 h, copy of the
+other-density finish.sh/sub), logs <run>/logs/finish/. Status: condor_q 13278911. Done when <run>/plots/complete.json.
+Do not modify this checkout until it finishes.
+2026-12-03: DONE. Finish job 13278911 terminated normally 2026-12-02 19:06 (exit 0; histograms done 19:05:44, plots
+19:06:08). complete.json present; plot.pdf + summary.csv for V1/V2/H1/H2 density fractions and other_density_fraction
+in <run>/plots/1d/<feature>/ds_le6/ (run = /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/
+yield-20fb-ds-le6-density-v1).
+
+### 2026-12-03 — muonDIS catalogue (svicenti)
+
+User request: background MC for shower features, starting with muonDIS. Zhibin's metadata_config.yaml uses two
+2024 productions (his updated/*.csv are not readable by svicenti): cvilela
+/eos/experiment/sndlhc/users/cvilela/muonDIS_prod_20240826 (620 dirs muonDIS_NNNN, each digi
+sndLHC.muonDIS-TGeant4_digCPP.root ~4 GB, ~477k cbmsim entries, own geofile) and sii
+/eos/experiment/sndlhc/users/sii/MC_2024/dis_Mar (single digCPP 20 GB, 767066 entries, has vetoPoint).
+The older MonteCarlo/MuonBackground/muonDis (2021/2022) is not used.
+New tool feature_production/tools/build_muondis_catalogue.py (uncommitted): lists only the production dir,
+one row per digi file, same columns as unified_shower_features_v1 manifests, sample_type MC_muonDIS,
+selection_mode direct_input, exposure_kind event_count_only, domain id 7. Test --limit 3 OK.
+Full cvilela build running (lxplus926, SNDSW via feature_dev/run_export.sh), output
+~/shower-configs/catalogues/mc_muondis_cvilela.{csv,report.json,log}.
+Blockers before a run: (1) source_domain_id 7 / mc_muondis does not exist in convertData/source_provenance.py
+SOURCE_DOMAINS (validator rejects it); changing convertData changes converter code hash and would break
+--reuse-sources of shape-full-v12 from this checkout -> do it on a separate branch/worktree, agree with Zhibin.
+(2) Volume: ~300M events in 620 files, one job per file reads every entry; needs a pre-filter (e.g.
+convertData/filter_muonDIS.py, events with SciFi hits) or a file subset. (3) No per-event weights / exposure:
+shape-only comparison until muonDIS normalisation is defined. Converter detects muonDIS by "muondis" in path
+(digi_2_features.py:230): true for cvilela, false for sii dis_Mar.
+
+2026-12-03: yield-20fb-ds-gt6-density-v1 (user request: same density fractions with count_ds > 6). Config
+~/shower-configs/histograms-density-fraction-ds-gt6.yaml (= ds-le6 config, selection ds_gt6 'count_ds > 6').
+Plan via write_plan.py on lxplus926 (this checkout), same command as ds-le6 with --hist-config/--run changed
+(campaign 02d9dfec..., 1866 sources). Finish job HTCondor 13282692 (copy of ds-le6 finish.sh/sub, run name
+replaced). Status: condor_q 13282692. Done when <run>/plots/complete.json; plots in <run>/plots/1d/<feature>/ds_gt6/.
+Do not modify this checkout until it finishes.
+2026-12-03 (cont.): catalogue done: 620 dirs, 602 sources, 286.8M events; 18 dirs have digi without cbmsim (listed
+in mc_muondis_cvilela.report.json). User decisions: own the work (inform Zhibin afterwards), separate branch OK,
+only 2024 productions (cvilela Aug 2024; older MonteCarlo/MuonBackground/muonDis excluded), subset, shape (norm 1)
+first, all v12 variables. Subset mc_muondis_cvilela_sub10.csv = every 10th dir per number prefix (20,21,22,23,50,
+51,52,53): 62 sources, 29.5M events. Only ~1.5% of events have SciFi hits (306/20000 in muonDIS_2001).
+Worktree ../snd-ml-muondis, branch task/silvia-muondis, commit 57efc6e (domain 7 mc_muondis in
+convertData/source_provenance.py; not pushed). Test 500 events: converter + silvia plugin + validator PASS.
+Dataset config ~/shower-configs/datasets-muondis.yaml (= datasets.yaml, mc-muon catalogue -> sub10 CSV);
+hist config ~/shower-configs/histograms-v12.yaml (= ~/histograms.yaml.shape-full-v12, selection 'selected: true',
+i.e. all events incl. empty ones). Plan via write_plan.py from ../snd-ml-muondis (--dataset mc-muon --dataset-config
+... --plugin silvia --sample full --normalization shape --hist-config ... --profile <htcondor profile> --run
+muondis-cvilela-sub10-shape-v1), campaign 2b928bd5...; DAG via make_dag.py (source 4 GB/6 h) ->
+DAGMan 13282693 (maxjobs 40). Output /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-muon/
+muondis-cvilela-sub10-shape-v1. Status: condor_q -dag; tail <run>/logs/dag/production.dag.dagman.out.
+Done when <run>/plots/complete.json. Normalization: MCTrack weights seen (track0/1 0.0013, track2 ~1.8e3), meaning
+not yet verified; yield needs sndsw MuDIS generator weight definition + muon flux per fb^-1.
+Security note: EOS muonDIS_prod_20240826/*/cvilela.cc is a world-readable Kerberos credential cache, not code.
+2026-12-03: muonDIS weights (cvilela production) from sndsw sources (Zhibin's SndBuild master-local14):
+shipLHC/muonDis.py makeMuDISEvents (Pythia6, nMult re-use per muon) and shipgen/MuDISGenerator.cxx.
+Input FLUKA /eos/experiment/sndlhc/MonteCarlo/FLUKA/muons_down/scoring_1.8_Bfield/
+LHC_-160urad_magfield_2022TCL6_muons_rock_2e8pr.root (nt: 1544492 muons, sum w 8112.9, 6201.8 for E-27>=5 GeV;
+"2e8pr" = 2e8 pp collisions, to confirm). Jobs 2NNN nucleon p+, 5NNN n0; job k uses FLUKA muons [5000(k-1),5000k)
+-> 310 jobs per nucleon cover the whole file; nMult = 100 (4774 muons x 100 = 477400 in job 2001).
+Verified on job 2001: MCTrack[0].GetWeight() = FLUKA w (same order as FLUKA nt); MCTrack[0,1] = muon (fwd/back);
+MCTrack[2..] weight = mean density x length along the muon between startZ/endZ [g/cm^2] (MuDISGenerator), ~1600-1840.
+Cross sections: /eos/experiment/sndlhc/MonteCarlo/Pythia6/MuonDIS/muDIScrossSec_new.root graphs g_{13,-13}_{p+,n}
+[mb] vs E (e.g. 0.0045 mb at 100 GeV, 0.011 mb at 1 TeV). Event weight for luminosity L:
+W = w_mu * (sigma_inel L / N_pp_sim) / nMult * sigma_DIS(E,q,N)[cm2] * rhoL / m_N * f_N * (N_mu_FLUKA / N_mu_used),
+sigma_inel L = 8e13 per fb^-1 (as in muonDis.py analyze: 8e8/s at 1e34, 1e5 s per fb^-1), m_N = 1.67e-24 g,
+f_N = nucleon fraction (~0.5; Z/A of material for p), last factor = subset correction. Order of magnitude:
+2.5e9 muons/fb^-1 in the FLUKA plane x P_int ~5e-3 -> ~1e7 DIS/fb^-1 before any detector requirement.
+Pipeline normalises per source (lumi_per_file), not per event: per-event weights need either a weight branch
+written by the converter on task/silvia-muondis or a weight file joined on (runId,eventId,eventIndex).
+2026-12-03 11:10: DAGMan 13282693: 25/62 sources failed (3 attempts each) only on workers b9p36p3004, b9p36p4003,
+b9p06p3703: "sndsw/latest-event_level_info_output-release was not found" (alienv on Zhibin's SndBuild), then
+No module named SndlhcGeo. 36 sources running OK. Excluded these 3 nodes in <run>/logs/dag/{source,stage}.sub and in
+~/shower-configs/make_dag.py (backup make_dag.py.bak-20261203). Background watcher (this chat, lxplus926) waits for
+13282693 to exit and resubmits the rescue DAG (condor_submit_dag -import_env -maxjobs 40 production.dag in
+<run>/logs/dag). If the watcher died: do that by hand from ../snd-ml-muondis with LCG env.
+2026-12-03 (option a, user approved): per-event muonDIS weights. Worktree ../snd-ml-muondis-weight, branch
+task/silvia-muondis-weight, commit e9179ef (on top of 57efc6e; not pushed). New convertData/muondis_weight.py;
+digi_2_features.py writes muondis_mu_weight, muondis_mu_energy, muondis_mu_pdg, muondis_rho_l, muondis_sigma_mb,
+muondis_weight_fb (events per fb^-1 per simulated event, incl. nucleon_fraction 0.5 and file_fraction) when
+--muondis-nucleon is given; sources.py forwards catalogue columns muondis_*; histogram config key event_weight
+(1D+2D, counts unweighted) in distributions.py / make_group_hist{,2d}.py; catalogue tool moved into the branch
+(feature_production/tools/build_muondis_catalogue.py; untracked older copy remains in the main checkout).
+Nucleon/muon range from directory number (2NNN p, 5NNN n, first muon 5000*(k-1)), cross-checked with
+_condor_stdout where present (all 602 agree). Catalogues ~/shower-configs/catalogues/mc_muondis_cvilela_w.csv
+(602; file_fraction p 0.984, n 0.964) and mc_muondis_cvilela_sub10_w.csv (same 62 files; fraction 0.1004 each).
+Checks: 20k events of muonDIS_2001: 306 with SciFi hits, no zero weights, hand calculation matches (0.4387/fb^-1);
+validator PASS with plugin; weighted RDF histogram integral = sum of weights; test_campaign 10/10, test_plugin
+10/10, test_batch OK. Run muondis-cvilela-sub10-w20fb-v1 (hist ~/shower-configs/histograms-v12-muondis-20fb.yaml =
+v12 + event_weight 'muondis_weight_fb * 20'; dataset ~/shower-configs/datasets-muondis-w.yaml; shape plots;
+campaign af34ff92...), DAG from ../snd-ml-muondis-weight, bad nodes excluded -> DAGMan 13282841. Done when
+<run>/plots/complete.json; hist raw_integral = expected events in 20 fb^-1. Do not modify ../snd-ml-muondis-weight
+(or ../snd-ml-muondis while 13282693/rescue runs) until the runs finish.
+Open: confirm N_pp_sim = 2e8 for the FLUKA file and nucleon fraction (0.5) with cvilela / production owners.
+
+### 2026-12-03 — AFS quota full; BDT CC nue vs rest (svicenti)
+
+work.svicenti hit 100% (40 GB) ~11:56; BDT cache write failed. du of project run dirs: testbeam runs ~32 GB
+(mostly sources/). User approved deleting sources/ of testbeam-full-v2, testbeam-clk-d12-m12,
+testbeam-clk500-d12-m12, testbeam-clk500-d20-m12 (histograms/plots/config kept) -> 65% used. Running jobs
+(gt6 finish 13282692, muonDIS DAGs 13282693, 13282841) still running after recovery; check for quota failures.
+BDT: new tool feature_production/tools/bdt_cc_nue.py (uncommitted, main checkout; tools/ not in plan code
+hashes). XGBoost 2.1.3 (LCG 107), signal CC_nue vs CC_numu+NC_nue+NC_numu, v12 sources, physics weights =
+yield-20fb-v1-normL scales (balanced for training), split 40/10/50 train/early-stop/test by hash of event id;
+15 shower variables (slide 6 + v12, no MC truth), variant + count_ds. Run locally on lxplus926 (scratch), outputs
+copied to /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/bdt-cc-nue-v12-v1/{shower,
+shower_plus_ds}/ (roc, feature_importance, feature_importance_permutation, correlation_{signal,background},
+score, summary.json, model.json). Results: shower AUC test 0.888 (train 0.895); shower+count_ds 0.916 (0.925).
+Top variables (gain): cluster QDC per hit 0.51, H/V cluster1 density 0.15/0.09, SND density 0.08.
+
+2026-12-03 14:55 status check (lxplus926): no svicenti jobs in condor_q. yield-20fb-ds-gt6-density-v1 DONE
+(complete.json 12:21). muondis-cvilela-sub10-w20fb-v1 DONE (complete.json 13:53, 62/62 sources).
+muondis-cvilela-sub10-shape-v1 FAILED: DAGMan 13282693 aborted 13:02, 14 done / 48 failed, rescue001 written;
+watcher not running, rescue NOT resubmitted. Causes: 25 on excluded bad nodes (11:00, before exclusion), 8 converter
+exit 1 on b9p36p3005, b9g18p8447, b9g18p5946 (11:22-11:38, likely same alienv issue), 14 "[Errno 39] Directory not
+empty" 11:43-11:59 (AFS quota full). Quota now 74%. Leftover .N-* temp dirs in <run>/sources.
+2026-12-03 14:57: user approved resubmit. Excluded b9p36p3005, b9g18p8447, b9g18p5946 in <run>/logs/dag/{source,stage}.sub
+(backups *.bak-20261203b) and ~/shower-configs/make_dag.py (backup make_dag.py.bak-20261203b). Rescue DAG submitted
+from <run>/logs/dag on lxplus926 with LCG_107 env: condor_submit_dag -import_env -maxjobs 40 production.dag ->
+DAGMan 13283408 (USING RESCUE DAG production.dag.rescue001; 14 done, 48 sources to redo). Status: condor_q -dag
+svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+
+2026-12-04 09:10 status check (lxplus926): condor_q empty. muondis-cvilela-sub10-shape-v1 FAILED again: DAGMan
+13283408 aborted 12-03 16:20, 33 done / 29 failed / 3 futile, production.dag.rescue002 written, no complete.json.
+Done sources: 0-29, 33, 38, 39. All 29 failures ran on b9p36p* nodes (3006, 3007, 4008, 4009, 5000, 5002, 5014)
+at 15:49: logs/source-N.log "ERROR: sndsw/latest-event_level_info_output-release was not found" ->
+ModuleNotFoundError SndlhcGeo (alienv package missing on those nodes; same family as excluded b9p36p3004/3005/4003).
+Not resubmitted. Proposed: exclude whole b9p36p* family in logs/dag/{source,stage}.sub (and make_dag.py), then
+condor_submit_dag -import_env -maxjobs 40 production.dag (uses rescue002) from <run>/logs/dag with LCG_107 env.
+2026-12-04 09:11: user approved. Added (regexp("^b9p36p", TARGET.Machine) =!= true) to requirements in
+<run>/logs/dag/{source,stage}.sub and ~/shower-configs/make_dag.py (backups *.bak-20261204). Resubmitted from
+<run>/logs/dag on lxplus926 with LCG_107 env (snakemake/envs/env_lcg.sh): condor_submit_dag -import_env -maxjobs 40
+production.dag -> DAGMan 13284635 (USING RESCUE DAG production.dag.rescue002; 33 done, 32 nodes to run).
+Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
