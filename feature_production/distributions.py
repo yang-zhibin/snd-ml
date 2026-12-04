@@ -289,7 +289,7 @@ def render(plan):
                 scaled,scale=plot_comparison.normalized_hist_for_plot(plotted,'scaled_'+str(index),cfg,weight,1.)
                 curves.append(dict(hist_scaled=scaled,scaled_integral=float(scaled.Integral()),group_name=record['group'],
                                    group_label=(plan['plot_settings']['plotting'].get('plot',{}).get('particle_labels',{}).get(record['group'],record['group'])+' (no valid events)') if not record['valid_entries'] else None,
-                                   base_cut_key='none',extra_cut_key='none'))
+                                   base_cut_key='none',extra_cut_key='none',valid_entries=record['valid_entries']))
                 rows.append(dict(group=record['group'],geometry=record['geometry'],selection=record['selection'],
                     selected_entries=record['selected_entries'],valid_entries=record['valid_entries'],missing_entries=record['missing_entries'],
                     raw_integral=float(raw.Integral()),scaled_integral=float(scaled.Integral()),scale_factor=scale if norm['mode']=='shape' else '',

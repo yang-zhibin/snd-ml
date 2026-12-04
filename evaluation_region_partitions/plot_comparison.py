@@ -655,6 +655,11 @@ def draw_overlay(
         # plot.legend_values: false keeps only the group label (no yield/entries in brackets).
         if plot_config(eval_cfg).get("legend_values", True):
             label = f"{label} ({legend_value_label(hist, feature_cfg, curve['scaled_integral'])})"
+        # plot.legend_entries: true appends the number of MC events with a valid value (unweighted).
+        if plot_config(eval_cfg).get("legend_entries", False):
+            entries = curve.get("valid_entries")
+            entries = int(hist.GetEntries()) if entries is None else int(entries)
+            label = f"{label}, N={entries}"
         legend.AddEntry(hist, label, "lep")
 
     draw_fiducial_overlays(
