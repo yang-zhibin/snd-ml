@@ -16,6 +16,13 @@ features:
   qdc_scifi: {axis_title: Total selected SciFi QDC}
   density_sndsw_scifi: {axis_title: SciFi density (SND getSumDensity), logy: true}
   mc_incoming_energy: {axis_title: MC incoming neutrino energy (GeV), bins: 30, range: [0, 1000]}
+  silvia__leading_charge_fraction: {axis_title: Leading charge fraction, bins: 25, range: [0, 1]}
+  silvia__scifi_vertical_cluster1_density: {axis_title: Vertical cluster 1 density, bins: 50, range: [0, 500]}
+  silvia__scifi_horizontal_cluster1_density: {axis_title: Horizontal cluster 1 density, bins: 50, range: [0, 500]}
+  silvia__scifi_vertical_cluster1_density_fraction: {axis_title: Vertical cluster 1 density fraction, bins: 25, range: [0, 1]}
+  silvia__scifi_horizontal_cluster1_density_fraction: {axis_title: Horizontal cluster 1 density fraction, bins: 25, range: [0, 1]}
+  silvia__scifi_vertical_cluster1_station: {dtype: int64, axis_title: Vertical cluster 1 station, bins: 5, range: [1, 6]}
+  silvia__scifi_horizontal_cluster1_station: {dtype: int64, axis_title: Horizontal cluster 1 station, bins: 5, range: [1, 6]}
 
   # Explicit override example:
   # silvia__leading_charge_fraction: {bins: 40, range: [0, 1]}

@@ -461,8 +461,10 @@ def style_hist(hist: ROOT.TH1, style_cfg: dict, index: int) -> None:
 
 
 def get_ymax(hists: list[ROOT.TH1], logy: bool) -> float:
-    ymax = max((hist.GetMaximum() for hist in hists), default=1.0)
-    ymax = max(ymax, 1.0)
+    ymax = max((hist.GetMaximum() for hist in hists), default=0.0)
+    # Scale to the tallest curve (unit-area plots peak well below 1); fall back to 1 for empty plots.
+    if ymax <= 0.0:
+        ymax = 1.0
     return ymax * (20.0 if logy else 1.35)
 
 
@@ -580,6 +582,11 @@ def draw_overlay(
     curves: list[dict],
 ) -> None:
     ROOT.gStyle.SetOptStat(0)
+    # plot.feature_overrides.<feature>: display-only tweaks (axis_title, legend_position
+    # [x1, y1, x2, y2] in NDC, legend_text_size); histogram contents are unaffected.
+    override = plot_config(eval_cfg).get("feature_overrides", {}).get(feature_name, {})
+    if "axis_title" in override:
+        feature_cfg = {**feature_cfg, "axis_title": override["axis_title"]}
 
     x_min = float(feature_cfg["x_min"])
     x_max = float(feature_cfg["x_max"])
@@ -633,9 +640,11 @@ def draw_overlay(
     frame.SetMaximum(configured_ymax(feature_cfg, get_ymax(hists, logy)))
     frame.Draw()
 
-    legend = ROOT.TLegend(0.58, 0.50, 0.90, 0.88)
+    legend = ROOT.TLegend(*[float(v) for v in override.get("legend_position", (0.58, 0.50, 0.90, 0.88))])
     legend.SetBorderSize(0)
     legend.SetFillStyle(0)
+    if "legend_text_size" in override:
+        legend.SetTextSize(float(override["legend_text_size"]))
 
     for index, curve in enumerate(curves):
         hist = curve["hist_scaled"]
@@ -643,11 +652,15 @@ def draw_overlay(
         style_hist(hist, style_cfg, index)
         hist.Draw("E1 SAME")
         label = curve.get("group_label") or group_label(eval_cfg, comparison_mode, curve["group_name"])
-        legend.AddEntry(
-            hist,
-            f"{label} ({legend_value_label(hist, feature_cfg, curve['scaled_integral'])})",
-            "lep",
-        )
+        # plot.legend_values: false keeps only the group label (no yield/entries in brackets).
+        if plot_config(eval_cfg).get("legend_values", True):
+            label = f"{label} ({legend_value_label(hist, feature_cfg, curve['scaled_integral'])})"
+        # plot.legend_entries: true appends the number of MC events with a valid value (unweighted).
+        if plot_config(eval_cfg).get("legend_entries", False):
+            entries = curve.get("valid_entries")
+            entries = int(hist.GetEntries()) if entries is None else int(entries)
+            label = f"{label}, N={entries}"
+        legend.AddEntry(hist, label, "lep")
 
     draw_fiducial_overlays(
         canvas=canvas,
@@ -789,6 +802,9 @@ def draw_info_box(
     reference_lumi_value: float,
 ) -> None:
     cfg = plot_config(eval_cfg)
+    # plot.show_info_box: false hides the normalization/region/selection text block.
+    if not cfg.get("show_info_box", True):
+        return
     if plot_normalization(feature_cfg) == "unit_area":
         lines = ["Normalization: unit area"]
     else:
