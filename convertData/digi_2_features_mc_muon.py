@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
-"""Run the feature converter with legacy MC-muon header compatibility."""
+"""Run the feature converter with legacy MC FairEventHeader compatibility.
+
+Used for MC_muon and MC_neutral_hadron. Old MC productions (e.g. the March
+2023 neutral-hadron 100-200 GeV bins) store only a FairEventHeader; sndsw
+Scifi/MuFilter.InitEvent require an SNDLHCEventHeader. Without InitEvent
+sndsw keeps eventHeader=0 and uses the geofile default alignment tag "",
+which is the same position tag that MC run ids (>= 1e5) select.
+"""
 
 from __future__ import annotations
 
 from argparse import ArgumentParser
 
 import digi_2_features as converter
+
+LEGACY_HEADER_SAMPLE_TYPES = ("mc_muon", "mc_neutral_hadron")
 
 
 def install_legacy_header_compatibility():
@@ -23,7 +32,7 @@ def install_legacy_header_compatibility():
             legacy_header = class_name == "FairEventHeader"
             if legacy_header:
                 print(
-                    "Legacy MC_muon FairEventHeader detected: skipping detector "
+                    "Legacy MC FairEventHeader detected: skipping detector "
                     "InitEvent (requires SNDLHCEventHeader)"
                 )
         if not legacy_header:
@@ -59,8 +68,8 @@ def parse_args():
     parser.add_argument("--feature-dev-group", help="Explicit comparison group label for selected-hit export")
     parser.add_argument("--feature-dev-export", help="Write selected-hit JSONL for algorithm development")
     args = parser.parse_args()
-    if str(args.type).strip().lower() != "mc_muon":
-        parser.error("this compatibility wrapper is restricted to MC_muon")
+    if str(args.type).strip().lower() not in LEGACY_HEADER_SAMPLE_TYPES:
+        parser.error("this compatibility wrapper is restricted to MC_muon and MC_neutral_hadron")
     return args
 
 

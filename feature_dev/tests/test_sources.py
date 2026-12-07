@@ -92,6 +92,11 @@ class SourceTests(unittest.TestCase):
         self.save('mc-muon', ['mc_muon_up'])
         args = converter_arguments(self.plan('mc-muon')['jobs'][0], self.root)
         self.assertTrue(args[0].endswith('digi_2_features_mc_muon.py'))
+    def test_neutral_hadron_uses_legacy_header_adapter(self):
+        job = self.plan()['jobs'][0]
+        job['record'] = dict(job['record'], sample_type='MC_neutral_hadron')
+        args = converter_arguments(job, self.root)
+        self.assertTrue(args[0].endswith('digi_2_features_mc_muon.py'))
     def test_testbeam_strata(self):
         for i, row in enumerate(self.rows):
             row.update(sample_type='real_testbeam', family='testbeam_data_2024', source_domain_id='5',

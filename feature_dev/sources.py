@@ -137,7 +137,9 @@ def build_plan(dataset, config_path, output_root, files_per_group=None, events_p
 def converter_arguments(job, directory):
     row = job['record']
     directory = Path(directory)
-    converter = 'digi_2_features_mc_muon.py' if row['sample_type'].lower() == 'mc_muon' else 'digi_2_features.py'
+    # Legacy-header wrapper: old MC files may store only a FairEventHeader.
+    legacy_header = row['sample_type'].lower() in ('mc_muon', 'mc_neutral_hadron')
+    converter = 'digi_2_features_mc_muon.py' if legacy_header else 'digi_2_features.py'
     args = [str(ROOT/'convertData'/converter), '-d', row['digi_path'], '-g', row['geo_path'],
             '-t', row['sample_type'], '--tree-name', row['input_tree'],
             '--selection-mode', row['selection_mode'], '--source-domain-id', row['source_domain_id'],
