@@ -59,6 +59,8 @@ def calculate_features(hits, clusters, parameters):
                 values[f"scifi_{orientation}_cluster{rank}_density"] = -999.0
                 values[f"scifi_{orientation}_cluster{rank}_density_fraction"] = -999.0
                 values[f"scifi_{orientation}_cluster{rank}_station"] = -999  # ← int!
+                if rank == 1:
+                    values[f"scifi_{orientation}_cluster1_width"] = -999
                 continue
             c = matching[0]
             density = cluster_density(c, hit_by_key)
@@ -67,5 +69,8 @@ def calculate_features(hits, clusters, parameters):
             values[f"scifi_{orientation}_cluster{rank}_density"] = density
             values[f"scifi_{orientation}_cluster{rank}_density_fraction"] = fraction
             values[f"scifi_{orientation}_cluster{rank}_station"] = c["station"]  # ← aggiunto qui
+            if rank == 1:
+                # Larghezza: canali dal primo all'ultimo della cluster (gap-1 inclusi).
+                values["scifi_%s_cluster1_width" % orientation] = c["last_channel"] - c["first_channel"] + 1
             
     return values
