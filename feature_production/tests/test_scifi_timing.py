@@ -24,6 +24,25 @@ class TimingTests(unittest.TestCase):
         for bad in ([2,1],[1,1],[float('nan'),2],[-1,float('inf')]):
             with self.assertRaises(ValueError):timing.window(bad)
 
+    def test_min_signal_and_window_table(self):
+        parser=argparse.ArgumentParser();timing.add_arguments(parser)
+        cfg=timing.settings(parser.parse_args(['--scifi-mc-window-cycles','-0.5','2.0','--scifi-min-signal-pe','7']))
+        self.assertEqual(timing.effective_policy('MC_testbeam',cfg)['min_signal_pe'],7.)
+        self.assertNotIn('min_signal_pe',timing.effective_policy('MC_testbeam',timing.settings(parser.parse_args([]))))
+        cli=timing.cli_arguments(cfg);self.assertEqual(cli[-2:],['--scifi-min-signal-pe','7.0'])
+        self.assertEqual(timing.settings(parser.parse_args(cli)),cfg)
+        hit=lambda pe:SimpleNamespace(GetSignal=lambda i:pe)
+        hits=[hit(3.),hit(7.),hit(12.)]
+        self.assertEqual(timing.filter_signal(SimpleNamespace(scifi_min_signal_pe=7.),hits),hits[1:])
+        self.assertIs(timing.filter_signal(SimpleNamespace(),hits),hits)
+        table=timing.load_data_window_table(Path(__file__).resolve().parents[2]/'feature_dev/scifi_windows/testbeam_new_mc_7pe_v1.yaml')
+        row=lambda fam,pdg,e,t='real_testbeam':dict(family=fam,source_pdg_code=str(pdg),source_energy_gev=str(e),sample_type=t)
+        self.assertEqual(timing.source_settings(cfg,row('testbeam_data_2023_h8',-211,'300'),table)['data'],[-.5,2.2])
+        self.assertEqual(timing.source_settings(cfg,row('testbeam_data_2023_h8',211,'100'),table)['data'],[-.5,1.9])
+        self.assertEqual(timing.source_settings(cfg,row('testbeam_data_2024',11,'250.0'),table)['data'],[-.5,2.1])
+        self.assertEqual(timing.source_settings(cfg,row('testbeam_data_2024',211,'180.0'),table)['data'],cfg['data'])
+        self.assertEqual(timing.source_settings(cfg,row('testbeam_mc_2024',11,'250.0','MC_testbeam'),table),cfg)
+
     def test_boundaries_planes_and_ties(self):
         # Peak centre 10.25 ns: inclusive boundaries 7.125 and 17.75.
         times=[10.1]*5+[7.125,17.75,7.124,17.751,22.75]

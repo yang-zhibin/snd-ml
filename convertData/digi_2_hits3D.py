@@ -853,6 +853,7 @@ def process_hits_numpy(
         selected_scifi_hits = [hit for hit in event.Digi_ScifiHits if hit.isValid()]
     else:
         selected_scifi_hits = selectHits(event, MC=is_mc_sample(args))
+    selected_scifi_hits = scifi_timing.filter_signal(args, selected_scifi_hits)
     add_timing(timings, "scifi_select", time.perf_counter() - t0)
 
     t0 = time.perf_counter()

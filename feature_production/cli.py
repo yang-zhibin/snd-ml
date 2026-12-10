@@ -44,6 +44,7 @@ def catalogue_rows(dataset, config_path):
 
 def make_plan(args):
     timing=scifi_timing.settings(args)
+    window_table=scifi_timing.load_data_window_table(args.scifi_data_window_table) if getattr(args,'scifi_data_window_table',None) else None
     spec=plugin_spec(args.plugin,json.loads(args.parameters))
     catalogues, all_rows=catalogue_rows(args.dataset,args.dataset_config)
     if args.sample=='small':
@@ -58,8 +59,8 @@ def make_plan(args):
         if not row.get('source_geometry_id'):
             row['source_geometry_id']=row['geo_path']
         job['source_key']=source_key(row)
-        job['scifi_timing']=timing
-        job['effective_scifi_timing']=scifi_timing.effective_policy(row['sample_type'],timing)
+        job['scifi_timing']=scifi_timing.source_settings(timing,row,window_table)
+        job['effective_scifi_timing']=scifi_timing.effective_policy(row['sample_type'],job['scifi_timing'])
     selection=dict(dataset=args.dataset,sample=args.sample,catalogues=catalogues,
                    jobs=[dict(source_key=j['source_key'],record=j['record'],max_events=j['max_events'],scifi_timing=j['effective_scifi_timing']) for j in jobs])
     campaign_sha=digest(selection)
@@ -80,7 +81,7 @@ def make_plan(args):
                 ROOT/'feature_dev/engine.py',ROOT/'feature_dev/selected_hits.py',ROOT/'feature_dev/prepare.py',ROOT/'feature_dev/schemas/baseline.yaml',ROOT/'evaluation_region_partitions/normalization.py',
                 *map(Path,spec['source_hashes'])]
     plan=dict(version=1,implementation_commit=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(),**{k:v for k,v in selection.items() if k!='jobs'},campaign_sha256=campaign_sha,plugin=spec,jobs=jobs,
-              normalization=mode,exposure_audit=audit,plot_settings=settings,scifi_timing=timing,code={str(p):sha(p) for p in sorted(set(code_paths))})
+              normalization=mode,exposure_audit=audit,plot_settings=settings,scifi_timing=timing,scifi_data_window_table=window_table,code={str(p):sha(p) for p in sorted(set(code_paths))})
     conversion_code={p:h for p,h in plan['code'].items() if '/convertData/' in p or p in spec['source_hashes'] or
                      p.endswith(('run_export.sh','env_sndsw_nue.sh','sources.py','selected_hits.py'))}
     # Converted features do not depend on the normalization: the yield scale is
@@ -113,6 +114,7 @@ def make_plan(args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     scifi_timing.add_arguments(parser)
+    parser.add_argument('--scifi-data-window-table',type=Path,help='YAML with per-source data windows (family, energy_gev, optional pdg); overrides --scifi-data-window-cycles for matching data sources')
     parser.add_argument('--dataset',choices=['mc-neutrino','testbeam','real-data','mc-muon'],required=True)
     parser.add_argument('--plugin',default='silvia',help='Plugin name or directory')
     parser.add_argument('--parameters',default='{}')

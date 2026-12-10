@@ -1,0 +1,24 @@
+# Per-source SciFi timing windows for testbeam DATA (signed clock-cycle offsets
+# from each plane time peak, same convention as --scifi-data-window-cycles).
+# Source: "New MC + 7pe - window" column, 25th SND@LHC Collaboration Meeting,
+# https://indico.cern.ch/event/1684413/ (electron-neutrino search). Window chosen
+# by minimising chi2/ndf between data and MC hit-timing distributions.
+# Table value "0.5-X" is read as [-0.5, X]. Use with --scifi-min-signal-pe 7.
+# Matching: family + energy_gev (+ pdg when given). Applied to every catalogue
+# run of that family/energy; reference_run is the run used in the study.
+# Data sources without an entry keep --scifi-data-window-cycles; MC is not affected.
+version: 1
+name: testbeam_new_mc_7pe_v1
+data_windows:
+  # Testbeam 2023 H8, pions, 3 Fe walls
+  - {family: testbeam_data_2023_h8, energy_gev: 100, window_cycles: [-0.5, 1.9], reference_run: 100632}
+  - {family: testbeam_data_2023_h8, energy_gev: 140, window_cycles: [-0.5, 2.0], reference_run: 100633}
+  - {family: testbeam_data_2023_h8, energy_gev: 180, window_cycles: [-0.5, 2.1], reference_run: 100636}
+  - {family: testbeam_data_2023_h8, energy_gev: 240, window_cycles: [-0.5, 2.2], reference_run: 100648}
+  - {family: testbeam_data_2023_h8, energy_gev: 300, window_cycles: [-0.5, 2.2], reference_run: 100645}
+  # Testbeam 2024 H4, electrons, W
+  - {family: testbeam_data_2024, pdg: 11, energy_gev: 100, window_cycles: [-0.5, 2.0], reference_run: 100916}
+  - {family: testbeam_data_2024, pdg: 11, energy_gev: 150, window_cycles: [-0.5, 2.0], reference_run: 100928}
+  - {family: testbeam_data_2024, pdg: 11, energy_gev: 200, window_cycles: [-0.5, 2.0], reference_run: 100924}
+  - {family: testbeam_data_2024, pdg: 11, energy_gev: 250, window_cycles: [-0.5, 2.1], reference_run: 100931}
+  - {family: testbeam_data_2024, pdg: 11, energy_gev: 300, window_cycles: [-0.5, 2.2], reference_run: 100926}
