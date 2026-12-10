@@ -1,0 +1,24 @@
+# Copied 2026-12-10 from /afs/cern.ch/work/s/svicenti/snd-ml-outputs
+testbeam/vertical_cluster1_density_all.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v2/plots/1d/silvia__scifi_vertical_cluster1_density/selected/plot.pdf
+testbeam/data_e200_vs_pi180_silvia__scifi_vertical_cluster1_density.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v2/compare/e200_vs_pi180_data_W/selected/silvia__scifi_vertical_cluster1_density.pdf
+testbeam/data_e200_vs_pi180_silvia__scifi_vertical_cluster1_density_fraction.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v2/compare/e200_vs_pi180_data_W/selected/silvia__scifi_vertical_cluster1_density_fraction.pdf
+testbeam/data_e200_vs_pi180_count_scifi.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v2/compare/e200_vs_pi180_data_W/selected/count_scifi.pdf
+testbeam/fom_best_cut_vs_energy.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v4-run100916/fom-h-cluster1-density-fraction/best_cut_vs_energy.pdf
+testbeam/fom_scan.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/testbeam-full-v4-run100916/fom-h-cluster1-density-fraction/fom_scan.pdf
+bdt_testbeam/roc_mc.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/shower/roc_mc.pdf
+bdt_testbeam/roc_data.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/shower/roc_data.pdf
+bdt_testbeam/score_mc.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/shower/score_mc.pdf
+bdt_testbeam/score_data_vs_mc.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/shower/score_data_vs_mc.pdf
+bdt_testbeam/feature_importance_permutation.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/shower/feature_importance_permutation.pdf
+bdt_ccnue/roc.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/bdt-cc-nue-v12-v1/shower_plus_ds/roc.pdf
+bdt_ccnue/score.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/bdt-cc-nue-v12-v1/shower_plus_ds/score.pdf
+bdt_ccnue/feature_importance_permutation.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/bdt-cc-nue-v12-v1/shower_plus_ds/feature_importance_permutation.pdf
+bdt_ccnue/learning_curve.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/bdt-cc-nue-v12-v1/shower_plus_ds/learning_curve.pdf
+bdt_ccnue/importance_vs_version.png <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/bdt-diagnostics-bundle-20261209/cc_nue/importance_vs_version_shower_plus_ds.png
+testbeam/clock-window-comparison.txt <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/clock-window-comparison.txt
+mc/silvia__scifi_vertical_cluster1_density_fraction.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/yield-20fb-with-ds-clean-v2/plots/1d/silvia__scifi_vertical_cluster1_density_fraction/with_ds/plot.pdf
+mc/silvia__scifi_horizontal_cluster1_density_fraction.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/yield-20fb-with-ds-clean-v2/plots/1d/silvia__scifi_horizontal_cluster1_density_fraction/with_ds/plot.pdf
+mc/silvia__leading_charge_fraction.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/yield-20fb-with-ds-clean-v2/plots/1d/silvia__leading_charge_fraction/with_ds/plot.pdf
+mc/silvia__scifi_vertical_cluster1_station.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/yield-20fb-with-ds-clean-v2/plots/1d/silvia__scifi_vertical_cluster1_station/with_ds/plot.pdf
+mc/count_scifi.pdf <- /afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features/mc-neutrino/yield-20fb-with-ds-clean-v2/plots/1d/count_scifi/with_ds/plot.pdf
+Note: ROOT PDFs (mc/, testbeam/data_*) were normalised (pdftocairo, rotation applied) and pdfcrop-ed.

@@ -1,0 +1,19 @@
+# Keep figures and sources (the repo-wide .gitignore excludes *.png, *.pdf, *.txt)
+!*.png
+!*.jpg
+!*.pdf
+!*.svg
+!*.txt
+# LaTeX build output: rebuild with `make`
+/main.pdf
+/main-notes.pdf
+/draft-v1/main.pdf
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb

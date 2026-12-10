@@ -1,0 +1,102 @@
+% EM shower clustering in SND@LHC -- 27th SND@LHC Collaboration Meeting
+% Adapted from the Slides deck "SciFi shower features: status" (9 Dec 2026).
+% Build: make   (latexmk + pdflatex). Speaker notes: see README.md.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\DeclareUnicodeCharacter{2212}{-}
+
+% ---------- palette (same hex values as the online deck) ----------
+\definecolor{snddark}{HTML}{14213D}
+\definecolor{sndlight}{HTML}{F7F6F2}
+\definecolor{sndpanel}{HTML}{ECEAE3}
+\definecolor{sndink}{HTML}{1F2937}
+\definecolor{sndsoft}{HTML}{4A5568}
+\definecolor{sndblue}{HTML}{2B6CB0}
+\definecolor{sndorange}{HTML}{B4581A}
+\definecolor{sndpale}{HTML}{BFD3E6}
+\definecolor{sndgrey}{HTML}{6B7280}
+\definecolor{sndeyedark}{HTML}{8FB8E6}
+
+% ---------- beamer look ----------
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=sndlight}
+\setbeamercolor{normal text}{fg=sndink}
+\setbeamercolor{structure}{fg=sndblue}
+\setbeamercolor{frametitle}{fg=snddark}
+\setbeamercolor{framesubtitle}{fg=sndblue}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize,series=\bfseries}
+\setbeamertemplate{itemize items}{\color{sndsoft}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{sndsoft}--}
+\setlength{\leftmargini}{1.2em}
+
+% eyebrow (subtitle) above the title, as in the deck
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.35cm}%
+  \ifx\insertframesubtitle\@empty\else
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+     \MakeUppercase{\insertframesubtitle}\par}\vspace{1pt}%
+  \fi
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vspace{-0.1cm}}
+\makeatother
+
+% footer: page number bottom right
+\setbeamertemplate{footline}{%
+  \hfill{\color{sndgrey}\scriptsize\insertframenumber}\hspace*{0.6cm}\vspace*{0.3cm}}
+
+% blocks = the deck's cards
+\setbeamertemplate{blocks}[rounded]
+\setbeamercolor{block title}{bg=sndpanel,fg=snddark}
+\setbeamercolor{block body}{bg=sndpanel,fg=sndink}
+\setbeamerfont{block title}{series=\bfseries}
+
+% ---------- helpers ----------
+\newcommand{\nue}{\ensuremath{\nu_e}}
+\newcommand{\numu}{\ensuremath{\nu_\mu}}
+\newcommand{\invfb}{\ensuremath{\,\mathrm{fb}^{-1}}}
+\newcommand{\plottitle}[1]{{\small\bfseries\color{snddark}#1}\par\vspace{2pt}}
+\newcommand{\soft}[1]{{\color{sndsoft}#1}}
+\newcommand{\conclusion}[1]{{\color{sndblue}\bfseries$\rightarrow$~#1}}
+\newcommand{\newtag}{{\color{sndorange}\scriptsize\bfseries new}}
+% dark callout box (deck .callout)
+\newcommand{\callout}[2][\linewidth]{%
+  \colorbox{snddark}{\parbox{\dimexpr#1-2\fboxsep}{\vspace{4pt}\color{sndlight}#2\vspace{4pt}}}}
+% speaker notes exported from the deck
+\newcommand{\decknote}[1]{\note{\small\input{notes/#1}}}
+% dark slides (cover, takeaways): use  { \darkcolors \begin{frame} ... \end{frame} }
+\newcommand{\darkcolors}{%
+   \setbeamercolor{background canvas}{bg=snddark}%
+   \setbeamercolor{normal text}{fg=sndlight}%
+   \setbeamercolor{frametitle}{fg=sndlight}%
+   \setbeamercolor{framesubtitle}{fg=sndeyedark}%
+   \usebeamercolor[fg]{normal text}}
+
+\graphicspath{{figures/}}
+\input{sections/00_macros}
+
+\title{Electromagnetic Shower Clustering in SND@LHC}
+\author{Silvia Vicentini}
+\date{27\textsuperscript{th} SND@LHC Collaboration Meeting}
+
+\begin{document}
+
+\input{sections/01_signals}
+\input{sections/02_mc}
+\input{sections/03_testbeam}
+\input{sections/04_bdt_testbeam}
+\input{sections/05_takeaways}
+\input{sections/99_backup}
+
+\end{document}

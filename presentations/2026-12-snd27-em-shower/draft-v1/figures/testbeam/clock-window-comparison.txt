@@ -1,0 +1,87 @@
+window run           particle E    | data/MC median ratio: hits   qdc   density  clusters | shower% data/MC
+testbeam-clk500-d12-m12   e-   50 |                       0.76  2.30     0.57      1.08 |  74% / 100%
+testbeam-clk500-d12-m12   e-  100 |                       0.06  0.00     0.00      0.14 |   1% / 100%
+testbeam-clk500-d12-m12   e-  150 |                       0.80  1.31     0.64      1.29 |  86% / 100%
+testbeam-clk500-d12-m12   e-  200 |                       0.74  1.14     0.55      1.30 |  94% / 100%
+testbeam-clk500-d12-m12   e-  250 |                       0.74  1.05     0.57      1.40 |  89% / 100%
+testbeam-clk500-d12-m12   e-  300 |                       0.71  0.95     0.56      1.47 |  70% / 100%
+testbeam-clk500-d12-m12  pi+  180 |                       0.36  0.19     0.18      0.65 |  49% /  47%
+testbeam-clk500-d20-m12   e-   50 |                       0.91  3.03     0.97      0.91 |  74% / 100%
+testbeam-clk500-d20-m12   e-  100 |                       0.06  0.00     0.00      0.14 |   1% / 100%
+testbeam-clk500-d20-m12   e-  150 |                       0.97  1.61     1.03      1.02 |  86% / 100%
+testbeam-clk500-d20-m12   e-  200 |                       0.89  1.35     0.80      1.01 |  94% / 100%
+testbeam-clk500-d20-m12   e-  250 |                       0.90  1.23     0.84      1.05 |  89% / 100%
+testbeam-clk500-d20-m12   e-  300 |                       0.88  1.09     0.81      1.06 |  71% / 100%
+testbeam-clk500-d20-m12  pi+  180 |                       0.40  0.19     0.19      0.59 |  49% /  47%
+testbeam-clk500-d20-m20   e-   50 |                       0.91  3.03     0.97      0.91 |  74% / 100%
+testbeam-clk500-d20-m20   e-  100 |                       0.06  0.00     0.00      0.14 |   1% / 100%
+testbeam-clk500-d20-m20   e-  150 |                       0.97  1.61     1.03      1.02 |  86% / 100%
+testbeam-clk500-d20-m20   e-  200 |                       0.89  1.35     0.80      1.01 |  94% / 100%
+testbeam-clk500-d20-m20   e-  250 |                       0.90  1.23     0.84      1.05 |  89% / 100%
+testbeam-clk500-d20-m20   e-  300 |                       0.88  1.09     0.81      1.06 |  71% / 100%
+testbeam-clk500-d20-m20  pi+  180 |                       0.40  0.19     0.19      0.59 |  49% /  47%
+
+absolute medians (showers): run kind pdg E : N, hits, qdc, density
+('testbeam-clk500-d12-m12', 'data', -211, 180) N=500 hits=72 qdc=467 dens=764
+('testbeam-clk500-d12-m12', 'data', 11, 50) N=526 hits=552 qdc=4414 dens=7510
+('testbeam-clk500-d12-m12', 'data', 11, 100) N=500 hits=71 qdc=10 dens=98
+('testbeam-clk500-d12-m12', 'data', 11, 150) N=500 hits=1172 qdc=7455 dens=16336
+('testbeam-clk500-d12-m12', 'data', 11, 200) N=1500 hits=1253 qdc=8343 dens=15418
+('testbeam-clk500-d12-m12', 'data', 11, 250) N=500 hits=1392 qdc=9211 dens=16470
+('testbeam-clk500-d12-m12', 'data', 11, 300) N=500 hits=1504 qdc=9898 dens=18068
+('testbeam-clk500-d12-m12', 'data', 211, 180) N=1500 hits=332 qdc=465 dens=2212
+('testbeam-clk500-d12-m12', 'mc', 11, 50) N=1240 hits=729 qdc=1915 dens=13276
+('testbeam-clk500-d12-m12', 'mc', 11, 100) N=1252 hits=1159 qdc=3915 dens=21343
+('testbeam-clk500-d12-m12', 'mc', 11, 150) N=972 hits=1457 qdc=5690 dens=25348
+('testbeam-clk500-d12-m12', 'mc', 11, 200) N=852 hits=1698 qdc=7328 dens=28102
+('testbeam-clk500-d12-m12', 'mc', 11, 250) N=992 hits=1879 qdc=8735 dens=28688
+('testbeam-clk500-d12-m12', 'mc', 11, 300) N=992 hits=2110 qdc=10473 dens=32227
+('testbeam-clk500-d12-m12', 'mc', 211, 50) N=1112 hits=382 qdc=726 dens=2886
+('testbeam-clk500-d12-m12', 'mc', 211, 100) N=1252 hits=613 qdc=1328 dens=6824
+('testbeam-clk500-d12-m12', 'mc', 211, 150) N=1220 hits=813 qdc=2023 dens=10320
+('testbeam-clk500-d12-m12', 'mc', 211, 180) N=1360 hits=910 qdc=2466 dens=12038
+('testbeam-clk500-d12-m12', 'mc', 211, 200) N=992 hits=993 qdc=2730 dens=13554
+('testbeam-clk500-d12-m12', 'mc', 211, 250) N=1200 hits=1112 qdc=3358 dens=16112
+('testbeam-clk500-d12-m12', 'mc', 211, 300) N=1100 hits=1260 qdc=4145 dens=18689
+('testbeam-clk500-d20-m12', 'data', -211, 180) N=500 hits=67 qdc=21 dens=552
+('testbeam-clk500-d20-m12', 'data', 11, 50) N=526 hits=665 qdc=5804 dens=12868
+('testbeam-clk500-d20-m12', 'data', 11, 100) N=500 hits=71 qdc=10 dens=98
+('testbeam-clk500-d20-m12', 'data', 11, 150) N=500 hits=1407 qdc=9161 dens=26012
+('testbeam-clk500-d20-m12', 'data', 11, 200) N=1500 hits=1507 qdc=9872 dens=22370
+('testbeam-clk500-d20-m12', 'data', 11, 250) N=500 hits=1688 qdc=10741 dens=24007
+('testbeam-clk500-d20-m12', 'data', 11, 300) N=500 hits=1846 qdc=11435 dens=26056
+('testbeam-clk500-d20-m12', 'data', 211, 180) N=1500 hits=364 qdc=463 dens=2263
+('testbeam-clk500-d20-m12', 'mc', 11, 50) N=1240 hits=729 qdc=1915 dens=13276
+('testbeam-clk500-d20-m12', 'mc', 11, 100) N=1252 hits=1159 qdc=3915 dens=21343
+('testbeam-clk500-d20-m12', 'mc', 11, 150) N=972 hits=1457 qdc=5690 dens=25348
+('testbeam-clk500-d20-m12', 'mc', 11, 200) N=852 hits=1698 qdc=7328 dens=28102
+('testbeam-clk500-d20-m12', 'mc', 11, 250) N=992 hits=1879 qdc=8735 dens=28688
+('testbeam-clk500-d20-m12', 'mc', 11, 300) N=992 hits=2110 qdc=10473 dens=32227
+('testbeam-clk500-d20-m12', 'mc', 211, 50) N=1112 hits=382 qdc=726 dens=2886
+('testbeam-clk500-d20-m12', 'mc', 211, 100) N=1252 hits=613 qdc=1328 dens=6824
+('testbeam-clk500-d20-m12', 'mc', 211, 150) N=1220 hits=813 qdc=2023 dens=10320
+('testbeam-clk500-d20-m12', 'mc', 211, 180) N=1360 hits=910 qdc=2466 dens=12038
+('testbeam-clk500-d20-m12', 'mc', 211, 200) N=992 hits=993 qdc=2730 dens=13554
+('testbeam-clk500-d20-m12', 'mc', 211, 250) N=1200 hits=1112 qdc=3358 dens=16112
+('testbeam-clk500-d20-m12', 'mc', 211, 300) N=1100 hits=1260 qdc=4145 dens=18689
+('testbeam-clk500-d20-m20', 'data', -211, 180) N=500 hits=67 qdc=21 dens=552
+('testbeam-clk500-d20-m20', 'data', 11, 50) N=526 hits=665 qdc=5804 dens=12868
+('testbeam-clk500-d20-m20', 'data', 11, 100) N=500 hits=71 qdc=10 dens=98
+('testbeam-clk500-d20-m20', 'data', 11, 150) N=500 hits=1407 qdc=9161 dens=26012
+('testbeam-clk500-d20-m20', 'data', 11, 200) N=1500 hits=1507 qdc=9872 dens=22370
+('testbeam-clk500-d20-m20', 'data', 11, 250) N=500 hits=1688 qdc=10741 dens=24007
+('testbeam-clk500-d20-m20', 'data', 11, 300) N=500 hits=1846 qdc=11435 dens=26056
+('testbeam-clk500-d20-m20', 'data', 211, 180) N=1500 hits=364 qdc=463 dens=2263
+('testbeam-clk500-d20-m20', 'mc', 11, 50) N=1240 hits=729 qdc=1915 dens=13283
+('testbeam-clk500-d20-m20', 'mc', 11, 100) N=1252 hits=1160 qdc=3915 dens=21343
+('testbeam-clk500-d20-m20', 'mc', 11, 150) N=972 hits=1457 qdc=5691 dens=25348
+('testbeam-clk500-d20-m20', 'mc', 11, 200) N=852 hits=1698 qdc=7328 dens=28102
+('testbeam-clk500-d20-m20', 'mc', 11, 250) N=992 hits=1879 qdc=8737 dens=28688
+('testbeam-clk500-d20-m20', 'mc', 11, 300) N=992 hits=2110 qdc=10476 dens=32227
+('testbeam-clk500-d20-m20', 'mc', 211, 50) N=1112 hits=382 qdc=733 dens=2886
+('testbeam-clk500-d20-m20', 'mc', 211, 100) N=1252 hits=613 qdc=1328 dens=6824
+('testbeam-clk500-d20-m20', 'mc', 211, 150) N=1220 hits=813 qdc=2023 dens=10320
+('testbeam-clk500-d20-m20', 'mc', 211, 180) N=1360 hits=910 qdc=2473 dens=12038
+('testbeam-clk500-d20-m20', 'mc', 211, 200) N=992 hits=994 qdc=2730 dens=13554
+('testbeam-clk500-d20-m20', 'mc', 211, 250) N=1200 hits=1112 qdc=3358 dens=16204
+('testbeam-clk500-d20-m20', 'mc', 211, 300) N=1100 hits=1260 qdc=4145 dens=18689

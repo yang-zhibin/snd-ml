@@ -1,0 +1,63 @@
+\section{Test-beam validation}
+
+\begin{frame}{Test-beam data: $e^-$ \SI{200}{GeV} vs $\pi^\pm$ \SI{180}{GeV}}
+  \centering
+  \includegraphics[width=0.46\textwidth]{testbeam/data_e200_vs_pi180_silvia__scifi_vertical_cluster1_density.pdf}\hfill
+  \includegraphics[width=0.46\textwidth]{testbeam/data_e200_vs_pi180_silvia__scifi_vertical_cluster1_density_fraction.pdf}
+  \begin{itemize}
+    \item In \textbf{data}, the electron leading-cluster density extends to $\sim10^4$,
+      while $\pi^\pm$ stay below $\sim2000$
+    \item Density fraction: electrons peak at $\sim0.3$, pions at low values
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Test beam: data/MC comparison}
+  Median data/MC ratios for electron showers (time-window setting \texttt{d20-m12})
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{@{}rcccc|c@{}}
+    \toprule
+    $E_{e^-}$ [GeV] & hits & QDC & density & clusters & shower fraction data / MC \\
+    \midrule
+     50 & 0.91 & 3.03 & 0.97 & 0.91 & 74\% / 100\% \\
+    150 & 0.97 & 1.61 & 1.03 & 1.02 & 86\% / 100\% \\
+    200 & 0.89 & 1.35 & 0.80 & 1.01 & 94\% / 100\% \\
+    250 & 0.90 & 1.23 & 0.84 & 1.05 & 89\% / 100\% \\
+    300 & 0.88 & 1.09 & 0.81 & 1.06 & 71\% / 100\% \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item With the \texttt{d20} window, hits and density agree within $\sim$10--20\%;
+      with \texttt{d12}, the data density is only $\sim$55--65\% of MC
+    \item QDC is not well modelled at low energy
+    \item The \SI{100}{GeV} electron run looks anomalous (1\% showering): excluded
+  \end{itemize}
+  \todo{explain the meaning of d12/d20/m12 window settings}
+\end{frame}
+
+\begin{frame}{Test beam: cut on horizontal density fraction (MC)}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\textwidth]{testbeam/fom_best_cut_vs_energy.pdf}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      Cut: \texttt{h\_cluster1\_density\_fraction} $\ge t$\\
+      Optimised with Punzi FOM ($a=3$)\\[0.5em]
+      \begin{tabular}{@{}rccc@{}}
+        \toprule
+        $E$ [GeV] & $t$ & $\varepsilon_{e}$ & $\varepsilon_{\pi}$ \\
+        \midrule
+         50 & 0.21 & 0.70 & 0.16 \\
+        100 & 0.28 & 0.73 & 0.14 \\
+        150 & 0.27 & 0.78 & 0.21 \\
+        200 & 0.22 & 0.90 & 0.32 \\
+        250 & 0.21 & 0.90 & 0.35 \\
+        300 & 0.21 & 0.87 & 0.36 \\
+        \bottomrule
+      \end{tabular}\\[0.5em]
+      A single cut is not enough $\Rightarrow$ multivariate (BDT)
+    \end{column}
+  \end{columns}
+\end{frame}

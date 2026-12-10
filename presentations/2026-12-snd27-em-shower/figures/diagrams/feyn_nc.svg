@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="Feynman diagram of neutral current: the neutrino scatters off a nucleon by exchanging a Z boson and leaves undetected; the nucleon breaks up into hadrons X" width="440" height="300" viewBox="0 0 440 300">
+<defs><marker id="an" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1F2937"/></marker></defs>
+<line x1="30" y1="40" x2="125" y2="65" stroke="#1F2937" stroke-width="3" marker-end="url(#an)"/>
+<line x1="125" y1="65" x2="220" y2="90" stroke="#1F2937" stroke-width="3"/>
+<line x1="220" y1="90" x2="320" y2="65" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#an)"/>
+<line x1="320" y1="65" x2="410" y2="42" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M220 90 q14 7.5 0 15 t0 15 t0 15 t0 15 t0 15 t0 15 t0 15 t0 15" fill="none" stroke="#2B6CB0" stroke-width="3"/>
+<line x1="30" y1="260" x2="200" y2="216" stroke="#1F2937" stroke-width="3"/>
+<ellipse cx="222" cy="214" rx="26" ry="18" fill="#9CA3AF"/>
+<line x1="246" y1="210" x2="410" y2="185" stroke="#6B7280" stroke-width="3"/>
+<line x1="248" y1="216" x2="410" y2="228" stroke="#6B7280" stroke-width="3"/>
+<line x1="244" y1="222" x2="410" y2="268" stroke="#6B7280" stroke-width="3"/>
+</svg>

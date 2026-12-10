@@ -1,0 +1,27 @@
+\section{Neutrino MC}
+
+\begin{frame}{Neutrino MC: leading-cluster density fraction}
+  \centering
+  \rootplot{mc/silvia__scifi_vertical_cluster1_density_fraction.pdf}\hfill
+  \rootplot{mc/silvia__scifi_horizontal_cluster1_density_fraction.pdf}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item CC~\nue{} (blue) peaks at larger fractions ($\sim0.3$--$0.5$): the
+      shower core dominates the event
+    \item CC~\numu{} and NC events populate low fractions
+  \end{itemize}
+  \hfill{\tiny Events for \SI{20}{fb^{-1}}}
+\end{frame}
+
+\begin{frame}{Neutrino MC: charge fraction and shower position}
+  \centering
+  \rootplot{mc/silvia__leading_charge_fraction.pdf}\hfill
+  \rootplot{mc/silvia__scifi_vertical_cluster1_station.pdf}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Leading charge fraction: similar separation to the density fraction
+    \item Station of the leading cluster: related to where the shower
+      develops
+  \end{itemize}
+  \todo{replot absolute density with range 0--4000 (current plots overflow at 500)}
+\end{frame}

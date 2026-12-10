@@ -1,0 +1,50 @@
+% slide helper macros (must live outside frames)
+\newcommand{\sigcard}[4]{%
+    \begin{column}{0.315\textwidth}
+      \begin{block}{\centering #1}
+        \centering\includegraphics[width=0.78\linewidth]{diagrams/#2}\\[-1pt]
+        {\small #3}\par\vspace{3pt}
+        \raggedright\footnotesize\textbf{Characteristics:}\par
+        \begin{itemize}\setlength{\itemsep}{1pt}#4\end{itemize}
+      \end{block}
+    \end{column}}
+
+\newcommand{\toporow}[3]{%
+    \begin{minipage}[c]{0.30\textwidth}\raggedright
+      {\bfseries\color{snddark}#1}\\[-1pt]{\footnotesize\soft{#2}}\end{minipage}\hfill
+    \begin{minipage}[c]{0.66\textwidth}\includegraphics[width=\linewidth]{diagrams/#3}\end{minipage}\par\vspace{1pt}}
+
+\newcommand{\stepcard}[4]{%
+    \begin{column}{0.42\textwidth}
+      \begin{block}{}
+        {\fontsize{30}{30}\selectfont\bfseries\color{sndblue}#1}\par\vspace{4pt}
+        {\large\bfseries\color{snddark}#2}\par\vspace{4pt}
+        #3\par\vspace{8pt}
+        {\footnotesize\bfseries\color{sndblue}GOAL}\par #4
+      \end{block}
+    \end{column}}
+
+% takeaways row: big number + statement (deck .num / .statement)
+\newcommand{\takeaway}[2]{%
+  {\fontsize{20}{22}\selectfont\bfseries\color{sndeyedark}#1} &
+  {\large\color{sndlight}#2} \\[9pt]}
+
+% backup grid of six per-energy plots
+\newcommand{\sixgrid}[1]{%
+  \centering
+  \includegraphics[height=0.36\textheight]{backup/#1_1}\hfill
+  \includegraphics[height=0.36\textheight]{backup/#1_2}\hfill
+  \includegraphics[height=0.36\textheight]{backup/#1_3}\par\vspace{2pt}
+  \includegraphics[height=0.36\textheight]{backup/#1_4}\hfill
+  \includegraphics[height=0.36\textheight]{backup/#1_5}\hfill
+  \includegraphics[height=0.36\textheight]{backup/#1_6}\par}
+
+% clustering example (same channels as the deck drawing): hits in 2-4, 6-7, 11-12
+\definecolor{sndteal}{HTML}{4A9C8C}
+\definecolor{sndempty}{HTML}{E5E2D9}
+\newcommand{\clusterrow}[1]{% #1 = bar draw commands
+  \begin{tikzpicture}[x=0.36cm,y=0.36cm]
+    \foreach \i in {0,...,19}{\fill[sndempty] (\i,0) rectangle +(0.9,0.9);}
+    \foreach \i in {2,3,4,6,7,11,12}{\fill[snddark] (\i,0) rectangle +(0.9,0.9);}
+    #1
+  \end{tikzpicture}}

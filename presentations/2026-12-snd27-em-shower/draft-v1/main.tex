@@ -1,0 +1,52 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{sndblue}{RGB}{0,61,124}
+\setbeamercolor{structure}{fg=sndblue}
+\setbeamercolor{palette primary}{bg=sndblue,fg=white}
+\setbeamercolor{palette secondary}{bg=sndblue!80,fg=white}
+\setbeamercolor{palette tertiary}{bg=sndblue!60,fg=white}
+\setbeamercolor{title}{bg=sndblue,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{booktabs}
+% siunitx not installed on lxplus: minimal replacement
+\newcommand{\SI}[2]{\ensuremath{#1\,\mathrm{#2}}}
+\usepackage{graphicx}
+
+% ROOT plots (pre-cropped, see figures/SOURCES.txt)
+\newcommand{\rootplot}[2][0.48\textwidth]{%
+  \includegraphics[width=#1]{#2}}
+\newcommand{\todo}[1]{{\color{red}\textbf{TODO:} #1}}
+\newcommand{\nue}{\ensuremath{\nu_e}}
+\newcommand{\numu}{\ensuremath{\nu_\mu}}
+
+\graphicspath{{figures/}}
+
+\title[EM shower ID in the SciFi]{Electromagnetic shower identification\\with SciFi cluster-density features}
+\author[\todo{name}]{\todo{Name Surname}}
+\institute[\todo{institute}]{\todo{Institute}}
+\date[SND@LHC CM27]{27\textsuperscript{th} SND@LHC Collaboration Meeting}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+\input{sections/01_intro}
+\input{sections/02_features}
+\input{sections/03_mc}
+\input{sections/04_testbeam}
+\input{sections/05_bdt}
+\input{sections/06_summary}
+
+\appendix
+\input{sections/99_backup}
+
+\end{document}

@@ -1,0 +1,51 @@
+\section{Shower features}
+
+\begin{frame}{SciFi clustering and hit density}
+  \begin{itemize}
+    \item Hits in each SciFi plane are grouped into \textbf{clusters}, separately
+      for vertical (x) and horizontal (y) fibres; clusters are ranked per orientation
+    \item \textbf{Cluster density}: number of hit pairs inside a cluster closer than
+      \SI{1}{cm} (each pair counted twice)
+      \[
+        \rho_\text{cluster} = \sum_{i \neq j \,\in\, \text{cluster}} \mathbb{1}\left(|x_i - x_j| \le \SI{1}{cm}\right)
+      \]
+    \item A dense core of nearby hits is the signature of an EM shower
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{block}{Features computed per event (both orientations)}
+    \begin{tabular}{@{}ll@{}}
+      \texttt{cluster1\_density} & density of the leading cluster \\
+      \texttt{cluster1\_density\_fraction} & leading-cluster density / total event density \\
+      \texttt{cluster1\_station} & SciFi station (1--5) of the leading cluster \\
+      \texttt{cluster2\_*} & same quantities for the second cluster \\
+      \texttt{leading\_charge\_fraction} & QDC of the highest-charge cluster / total SciFi QDC \\
+    \end{tabular}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Samples and processing}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Neutrino MC}
+      \begin{itemize}
+        \item GENIE 2024 (\nue, \numu), target volume, v12 production
+        \item Categories: CC~\nue{} (signal), CC~\numu, NC~\nue, NC~\numu
+        \item Yields normalised to \SI{20}{fb^{-1}}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Test beam 2024}
+      \begin{itemize}
+        \item Tungsten target (2 W walls, 28 plates)
+        \item Data: $e^-$ 50--\SI{300}{GeV}, $\pi^+$ \SI{180}{GeV}
+        \item MC: $e^-$ and $\pi^+$, 50--\SI{300}{GeV}
+        \item Shapes normalised to unit area
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \begin{itemize}
+    \item Features computed by a plugin inside the common feature production
+      (Snakemake + HTCondor); same ROOT tree as the standard features
+  \end{itemize}
+\end{frame}

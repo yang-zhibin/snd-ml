@@ -1,0 +1,24 @@
+\section*{Backup}
+
+\begin{frame}
+  \centering\Huge Backup
+\end{frame}
+
+\begin{frame}{Backup: neutrino BDT feature importance and learning curve}
+  \centering
+  \includegraphics[width=0.48\textwidth]{bdt_ccnue/feature_importance_permutation.pdf}\hfill
+  \includegraphics[width=0.48\textwidth]{bdt_ccnue/learning_curve.pdf}\\
+  {\small Permutation importance = loss of test AUC when the variable is shuffled}
+\end{frame}
+
+\begin{frame}{Backup: test-beam BDT}
+  \centering
+  \includegraphics[width=0.55\textwidth]{bdt_testbeam/feature_importance_permutation.pdf}\hfill
+  \includegraphics[width=0.4\textwidth]{bdt_testbeam/score_mc.pdf}
+\end{frame}
+
+\begin{frame}{Backup: FOM scan and SciFi hit count}
+  \centering
+  \includegraphics[height=0.75\textheight]{testbeam/fom_scan.pdf}\hfill
+  \rootplot[0.4\textwidth]{mc/count_scifi.pdf}
+\end{frame}

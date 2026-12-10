@@ -1,0 +1,180 @@
+% ===================== Charge-based features =====================
+\begin{frame}{Feature behaviour in neutrino MC · 20\invfb}{MC analysis}
+  \centering
+  \includegraphics[width=0.32\textwidth]{mc/leading_charge_fraction_20fb}\hfill
+  \includegraphics[width=0.32\textwidth]{mc/qdc_per_hit_20fb}\hfill
+  \includegraphics[width=0.32\textwidth]{mc/other_clusters_qdc_fraction_20fb}\par
+  \vspace{0.15cm}
+  \raggedright
+  \begin{block}{Observations}
+    These features separate \nue{} CC from \numu{} CC events.\\
+    \textbf{Can't be used because of charge calibration.}
+  \end{block}
+  \decknote{91daee23}
+\end{frame}
+
+% ===================== Density fraction, 20 fb-1 and unit area =====================
+\begin{frame}{Feature behaviour in neutrino MC}{MC analysis}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \plottitle{Normalisation to 20\invfb}
+      \includegraphics[width=\linewidth]{mc/h_density_fraction_20fb}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \plottitle{Normalisation to 1}
+      \includegraphics[width=\linewidth]{mc/h_density_fraction_norm1}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \begin{block}{Observations}
+        \footnotesize
+        \begin{itemize}
+          \item Behaviour as expected for the CC samples
+          \item No clear cut value separates the samples on its own
+          \item \numu{} events dominate: they also come from $\pi/K$ decays,
+            where the decay to $e\nu$ is helicity suppressed
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \decknote{mc-yield}
+\end{frame}
+
+% ===================== DS cut FOM =====================
+\begin{frame}{The figure of merit puts the DS-hits cut at 6}{MC analysis}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering\includegraphics[height=0.78\textheight]{mc/ds_cut_fom}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \plottitle{Cut scan: DS hits $\le t$}
+      \[
+        \mathrm{FOM} = \frac{\varepsilon_S}{a/3 + \sqrt{B}}, \qquad a = 3
+      \]
+      Signal CC~\nue, background CC~\numu{} + NC, normalised to 20\invfb.
+      \par\vspace{0.5cm}
+      \callout{Maximum at $t = 6$: FOM = 0.0713}
+    \end{column}
+  \end{columns}
+  \decknote{mc-ds-fom}
+\end{frame}
+
+% ===================== DS split =====================
+\begin{frame}{Downstream hits split \nue-like from \numu-like events}{MC analysis}
+  \vspace{-0.1cm}
+  \textbf{Cut on DS hits:} DS hits $\le 6$ selects \nue-like events; DS hits $> 6$ select \numu-like ones
+  \par\vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \plottitle{\numu{} CC \quad\soft{\normalfont DS hits $> 6$}}
+      \includegraphics[width=\linewidth]{diagrams/ds_numu_cc}\par\vspace{3pt}
+      \centering\includegraphics[height=0.47\textheight]{mc/h_density_fraction_ds_gt6}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \plottitle{\nue{} CC \quad\soft{\normalfont DS hits $\le 6$}}
+      \includegraphics[width=\linewidth]{diagrams/ds_nue_cc}\par\vspace{3pt}
+      \centering\includegraphics[height=0.47\textheight]{mc/h_density_fraction_ds_le6}
+    \end{column}
+  \end{columns}
+  \par\vspace{2pt}\hfill\conclusion{Good separation}
+  \decknote{mc-ds}
+\end{frame}
+
+% ===================== Other density fraction =====================
+\begin{frame}{Feature behaviour in neutrino MC}{MC analysis}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \plottitle{Normalisation to 20\invfb}
+      \includegraphics[width=\linewidth]{mc/other_density_fraction_20fb}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \plottitle{DS hits $\le 6$}
+      \includegraphics[width=\linewidth]{mc/other_density_fraction_ds_le6}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \begin{block}{Observations}
+        \footnotesize
+        \begin{itemize}
+          \item Behaviour as expected for the CC samples
+          \item Cut at DS hits $\le 6$ suppresses muon neutrinos
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \decknote{b701e332}
+\end{frame}
+
+% ===================== Other backgrounds =====================
+\begin{frame}{Other backgrounds: muon DIS and neutral hadrons}{MC analysis}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \plottitle{Muon DIS (20\invfb{} weights)}
+      \centering\includegraphics[height=0.66\textheight]{mc/muon_dis_h_density_fraction}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \plottitle{Neutral hadrons: $K^0_L$, neutrons}
+      \centering\includegraphics[height=0.66\textheight]{mc/neutral_hadrons_h_density_fraction}
+    \end{column}
+  \end{columns}
+  \decknote{cdff09a4}
+\end{frame}
+
+% ===================== BDT on neutrino MC: variable sets =====================
+\begin{frame}{Combining the variables: BDT for \nue{} CC vs rest}{MC analysis · BDT}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \begin{block}{Setup}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item XGBoost, depth 4, learning rate 0.05
+          \item Signal \nue{} CC; background \numu{} CC + NC
+          \item Neutrino MC, 173k events, weights to 20\invfb
+          \item 40\% train / 10\% early stop / 50\% test
+          \item Shower variables only, and + DS hits
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \footnotesize
+      \begin{tabularx}{\linewidth}{@{}l c X c c@{}}
+        \toprule
+        \bfseries Set & \bfseries $N$ & \bfseries Variables & \bfseries AUC & \bfseries +DS \\
+        \midrule
+        v1 & 15 & all variables + stations & 0.888 & 0.916 \\
+        v2 & 10 & V/H cl.\ 1 density and fractions, other fraction, clusters, SND density, hits, stations & 0.882 & 0.911 \\
+        v5 & 7 & v2 without density fractions & 0.881 & 0.910 \\
+        v6 & 7 & v2 without H density, SND density, V station & 0.880 & 0.909 \\
+        \color{sndblue}\bfseries v7 & \color{sndblue}\bfseries 6 & \color{sndblue} v6 without total cluster count & \color{sndblue}\bfseries 0.876 & \color{sndblue}\bfseries 0.907 \\
+        \bottomrule
+      \end{tabularx}\par\vspace{2pt}
+      {\scriptsize\soft{AUC on the weighted test half. v7 is also used on the test beam.}}
+    \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \conclusion{From 15 to 6 variables the AUC drops by only 0.01; DS hits add about 0.03.}
+  \decknote{101ca49d}
+\end{frame}
+
+% ===================== BDT v7 =====================
+\begin{frame}{BDT v7 on neutrino MC}{MC analysis · BDT}
+  \begin{columns}[T]
+    \begin{column}{0.30\textwidth}
+      \plottitle{ROC, shower + DS hits}
+      \includegraphics[width=\linewidth]{bdt/v7_roc_ds}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \plottitle{Score, shower variables}
+      \includegraphics[width=\linewidth]{bdt/v7_score_shower}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \plottitle{Variable importance}
+      \includegraphics[width=\linewidth]{bdt/v7_importance}\par\vspace{4pt}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Test AUC 0.876 (0.907 with DS)
+        \item Train $\approx$ test: no overtraining
+        \item \textbf{V cluster 1 density} dominates
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \decknote{24e377fe}
+\end{frame}

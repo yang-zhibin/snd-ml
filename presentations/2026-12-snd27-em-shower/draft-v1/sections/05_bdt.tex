@@ -1,0 +1,101 @@
+\section{BDT classifiers}
+
+\begin{frame}{Test-beam BDT: $e^-$ vs $\pi^+$ (100--\SI{200}{GeV})}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \small
+      \begin{itemize}
+        \item XGBoost, trained on \textbf{MC only}; data used only as test
+        \item 6 inputs: vertical cluster1 density, SciFi hit count,
+          other-cluster density fraction, V/H cluster1 density fraction,
+          H cluster1 station
+        \item Split by event-id hash: 40\% train / 10\% early stopping / 50\% test
+      \end{itemize}
+      \begin{tabular}{@{}lc@{}}
+        \toprule
+        Sample & AUC \\
+        \midrule
+        MC test (all energies) & 0.989 \\
+        Data $e$\,200 / $\pi$\,180 (2024 W) & 0.948 \\
+        Data $e$\,150 / $\pi$\,180 (2024 W) & 0.864 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=0.49\textwidth]{bdt_testbeam/roc_mc.pdf}\hfill
+      \includegraphics[width=0.49\textwidth]{bdt_testbeam/roc_data.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Test-beam BDT: score in data vs MC}
+  \centering
+  \includegraphics[width=\textwidth]{bdt_testbeam/score_data_vs_mc.pdf}
+  \begin{itemize}
+    \item MC electrons are concentrated at score $\approx 1$; data electrons
+      have a broader score distribution, but at \SI{200}{GeV} the separation from
+      pions is preserved
+    \item Pions: data and MC are both concentrated at low score
+    \item Data/MC differences point back to the density modelling
+      (previous slide) $\Rightarrow$ need further calibration
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Neutrino BDT: CC~\nue{} vs CC~\numu{} + NC}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{itemize}
+        \item XGBoost, neutrino MC v12, signal/background balanced for
+          training, weights for \SI{20}{fb^{-1}}
+        \item \textbf{shower}: SciFi features only\\
+          \textbf{shower+DS}: plus DS hit count
+      \end{itemize}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Variant (v1) & AUC train & AUC test \\
+        \midrule
+        shower       & 0.899 & 0.889 \\
+        shower+DS    & 0.928 & 0.916 \\
+        \bottomrule
+      \end{tabular}\\[0.4em]
+      Before BDT (\SI{20}{fb^{-1}}): 59 CC~\nue{} vs 192 background
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=0.49\textwidth]{bdt_ccnue/roc.pdf}\hfill
+      \includegraphics[width=0.49\textwidth]{bdt_ccnue/score.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Neutrino BDT: reducing the variable set}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{bdt_ccnue/importance_vs_version.png}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Version & \# var. & AUC test \\
+        \midrule
+        v1 & 16 & 0.916 \\
+        v2 & 11 & 0.911 \\
+        v3 &  8 & 0.908 \\
+        v4 &  9 & 0.910 \\
+        v5 &  8 & 0.910 \\
+        v6 &  8 & 0.909 \\
+        v7 &  7 & 0.907 \\
+        \bottomrule
+      \end{tabular}\\[0.3em]
+      {\scriptsize shower+DS variants}
+      \begin{itemize}
+        \item 7--9 variables keep the AUC within 0.01 of the full set
+        \item Density fractions, station and DS count dominate
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
