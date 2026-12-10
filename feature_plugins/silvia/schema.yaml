@@ -997,3 +997,17 @@ features:
     description: Gap-tolerant clustering (max 1 missing channel) version of baseline scifi_other_clusters_qdc_fraction.
     unit:
     missing_value: -999.0
+  scifi_vertical_cluster1_width:
+    dtype: int64
+    description: Width of the leading vertical cluster, last_channel - first_channel + 1 (gap-1 clustering, bridged gaps included).
+    unit: channels
+    missing_value: -999
+    valid_range: [1, 1536]
+    histogram: {bins: 60, range: [0, 300]}
+  scifi_horizontal_cluster1_width:
+    dtype: int64
+    description: Width of the leading horizontal cluster, last_channel - first_channel + 1 (gap-1 clustering, bridged gaps included).
+    unit: channels
+    missing_value: -999
+    valid_range: [1, 1536]
+    histogram: {bins: 60, range: [0, 300]}

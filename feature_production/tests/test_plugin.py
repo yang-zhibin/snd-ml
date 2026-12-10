@@ -20,6 +20,10 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(values['scifi_vertical_cluster1_density'],2)
         self.assertAlmostEqual(values['leading_charge_fraction'],2/3)
         self.assertEqual(values['scifi_vertical_cluster1_station'],1)
+        self.assertEqual(values['scifi_vertical_cluster1_width'],2)  # channels 1-2; 5 is a separate cluster
+        self.assertEqual(values['scifi_horizontal_cluster1_width'],-999)
+        bridged=[dict(h,layer_channel=c) for h,c in zip(self.hits,(1,3,4))]
+        self.assertEqual(Plugin(self.spec).calculate(bridged)['scifi_vertical_cluster1_width'],4)  # gap of 1 bridged
         self.assertEqual(self.hits,before)
     def test_missing_coordinates_are_missing(self):
         for h in self.hits:h.pop('x')
@@ -29,6 +33,7 @@ class PluginTests(unittest.TestCase):
     def test_empty_event(self):
         values=Plugin(self.spec).calculate([])
         self.assertEqual(values['leading_charge_fraction'],-999)
+        self.assertEqual(values['scifi_vertical_cluster1_width'],-999)
     def test_code_tamper(self):
         self.spec['source_hashes'][self.spec['algorithm']]='wrong'
         with self.assertRaisesRegex(ValueError,'source changed'):Plugin(self.spec)
