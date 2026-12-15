@@ -120,3 +120,5 @@ Do not modify the worktree while it runs. Deletion of yield-20fb-v13-width-with-
 - 2D submitted: all 13341105, no-ds 13341879, with-ds 13342172, ds-gt6 13342298, ds-le6 13342483.
 - 2026-12-15 BDT wH2 = wH minus scifi_cluster_total_count and V cluster1 station (user: correlations): output mc-neutrino/bdt-cc-nue-v13-width-wH2 (+.log), events.npz copied from wH.
   wH2 DONE: AUC test weighted 0.8759 / +DS 0.9072 (wH 0.8799/0.9094). Width perm importance 0.39 (0.29 with DS).
+- 2026-12-15 user: 2D E vs SND density, no-DS only. Run yield-20fb-v13-2d-energy-snd-density-no-ds, hist ~/shower-configs/histograms-2d-energy-snd-density-no-ds.yaml (same plan command as 2d-energy runs, plotting-clean-width), stages 16 GB, plots 8 GB, submitted lxplus926. Output plots/2d/energy_vs_snd_density/no_ds/plot.pdf.
+- 2026-12-15 user: 2D E vs other density fraction, all events: run yield-20fb-v13-2d-energy-other-density-all, hist ~/shower-configs/histograms-2d-energy-other-density-all.yaml, DAGMan 13363003 (lxplus926). For talk slide 11 (mean profile, page 2).
