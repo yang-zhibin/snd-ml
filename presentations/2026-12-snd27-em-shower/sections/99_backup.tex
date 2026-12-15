@@ -3,19 +3,137 @@
   \vfill\centering{\Huge\bfseries\color{snddark}Backup slides}\vfill
 \end{frame}
 
-\begin{frame}{Cluster 1 Horizontal Density}{Backup slides}
-  \vspace{-0.15cm}{\footnotesize\soft{($-0.5$, 1.2) cc, run 100980 for 100 GeV electrons}}\par\vspace{2pt}
-  \sixgrid{w1p2_run100980}
+% ===================== Charge-based features =====================
+\begin{frame}{Charge-based variables, defined in previous works}{Backup slides}
+  \centering
+  \includegraphics[width=0.32\textwidth]{mc/leading_charge_fraction_20fb}\hfill
+  \includegraphics[width=0.32\textwidth]{mc/qdc_per_hit_20fb}\hfill
+  \includegraphics[width=0.32\textwidth]{mc/other_clusters_qdc_fraction_20fb}\par
+  \vspace{0.15cm}
+  \raggedright
+  \begin{block}{Observations}
+    Variables defined in previous works (not new in this talk). They separate \nue{} CC from \numu{} CC events.\\
+    \textbf{Can't be used because of charge calibration.}
+  \end{block}
+  \decknote{91daee23}
+\end{frame}
+
+% ===================== Density fraction, unit area =====================
+\begin{frame}{H cluster 1 density fraction: 20\invfb{} and unit area}{Backup slides}
+  \centering
+  \begin{minipage}{0.42\textwidth}\plottitle{Normalisation to 20\invfb}
+    \includegraphics[width=\linewidth]{mc/h_density_fraction_20fb}\end{minipage}\hspace{0.5cm}
+  \begin{minipage}{0.42\textwidth}\plottitle{Normalisation to 1}
+    \includegraphics[width=\linewidth]{mc/h_density_fraction_norm1}\end{minipage}
+\end{frame}
+
+% ===================== DS cut FOM =====================
+\begin{frame}{The figure of merit puts the DS-hits cut at 6}{Backup slides}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering\includegraphics[height=0.78\textheight]{mc/ds_cut_fom}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \plottitle{Cut scan: DS hits $\le t$}
+      \[
+        \mathrm{FOM} = \frac{\varepsilon_S}{a/3 + \sqrt{B}}, \qquad a = 3
+      \]
+      Signal CC~\nue, background CC~\numu{} + NC, normalised to 20\invfb.
+      \par\vspace{0.5cm}
+      \callout{Maximum at $t = 6$: FOM = 0.0713}
+    \end{column}
+  \end{columns}
+  \decknote{mc-ds-fom}
+\end{frame}
+
+% ===================== BDT on neutrino MC: variable sets =====================
+\begin{frame}{Neutrino BDT: variable sets tried}{Backup slides}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \begin{block}{Setup}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item XGBoost, depth 4, learning rate 0.05
+          \item Signal \nue{} CC; background \numu{} CC + NC
+          \item Neutrino MC, 173k events, weights to 20\invfb
+          \item 40\% train / 10\% early stop / 50\% test
+          \item Shower variables only, and + DS hits
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \scriptsize\renewcommand{\arraystretch}{0.95}
+      \begin{tabularx}{\linewidth}{@{}l c X c c@{}}
+        \toprule
+        \bfseries Set & \bfseries $N$ & \bfseries Variables & \bfseries AUC & \bfseries +DS \\
+        \midrule
+        v1 & 15 & all variables + stations & 0.888 & 0.916 \\
+        v2 & 10 & V/H cl.\ 1 density and fractions, other fraction, clusters, SND density, hits, stations & 0.882 & 0.911 \\
+        v5 & 7 & v2 without density fractions & 0.881 & 0.910 \\
+        v6 & 7 & v2 without H density, SND density, V station & 0.880 & 0.909 \\
+        v7 & 6 & v6 without total cluster count & 0.876 & 0.907 \\
+        \midrule
+        base & 7 & fractions, cluster count, hits, V/H stations (v13) & 0.879 & 0.908 \\
+        wH & 8 & base + H cluster 1 width & 0.880 & 0.909 \\
+        w2 & 9 & base + H and V cluster 1 width & 0.881 & 0.910 \\
+        \color{sndblue}\bfseries wH2 & \color{sndblue}\bfseries 6 & \color{sndblue} wH $-$ cluster count $-$ V station & \color{sndblue}\bfseries 0.876 & \color{sndblue}\bfseries 0.907 \\
+        \bottomrule
+      \end{tabularx}\par\vspace{2pt}
+      {\scriptsize\soft{AUC on the weighted test half. v1--v7: v12 sample; base--wH2: v13 sample with cluster width. wH2 is also used on the test beam.}}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \conclusion{From 15 to 6 variables the AUC drops by only 0.01; DS hits add about 0.03. H cluster 1 width replaces V cluster 1 density.}
+  \decknote{101ca49d}
 \end{frame}
 
 \begin{frame}{Cluster 1 Horizontal Density}{Backup slides}
-  \vspace{-0.15cm}{\footnotesize\soft{($-0.5$, 2.0) cc, run 100980 for 100 GeV electrons}}\par\vspace{2pt}
-  \sixgrid{w2p0_run100980}
+  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
+  \sixgrid{win_hdens}
 \end{frame}
 
-\begin{frame}{Cluster 1 Horizontal Density}{Backup slides}
-  \vspace{-0.15cm}{\footnotesize\soft{($-0.5$, 2.0) cc, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
-  \sixgrid{w2p0_run100916}
+\begin{frame}{Cluster 1 Horizontal Density Fraction}{Backup slides}
+  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
+  \sixgrid{win_hfrac}
+\end{frame}
+
+\begin{frame}{Cluster 1 Horizontal Width}{Backup slides}
+  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
+  \sixgrid{win_hwidth}
+\end{frame}
+
+% ===================== H width: peak vs energy + MC mean profile (2026-12-15) =====================
+\begin{frame}{Cluster 1 Horizontal Width vs energy}{Backup slides}
+  \vspace{-0.1cm}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \plottitle{Test beam: $e^-$ peak vs beam energy}
+      \centering\includegraphics[height=0.52\textheight]{tb/h_width_peak_vs_energy_win}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \plottitle{Neutrino MC: mean $W_1$ vs neutrino energy}
+      \centering\includegraphics[height=0.52\textheight]{mc/energy_vs_h_width_mean}
+    \end{column}
+  \end{columns}
+  \par\vspace{2pt}
+  {\footnotesize\begin{itemize}\setlength{\itemsep}{0pt}
+    \item Test beam (new timing windows): width grows with energy; data $\approx$ MC up to 100 GeV, MC wider by 25--40\% above
+    \item Neutrino MC: mean width grows with energy; \nue{} CC wider than \numu{} CC and NC at all energies
+  \end{itemize}}
+\end{frame}
+
+% ===================== Muon DIS (2026-12-15) =====================
+\begin{frame}{Other backgrounds: muon DIS}{Backup slides}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \plottitle{\color{sndorange}H cluster 1 density fraction}
+      \centering\includegraphics[height=0.62\textheight]{mc/muon_dis_h_density_fraction}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \plottitle{Mean H density fraction vs energy}
+      \centering\includegraphics[height=0.62\textheight]{mc/muon_dis_energy_vs_h_density_fraction_mean}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Event Display -- MC \nue}{Backup slides}
@@ -26,26 +144,42 @@
   \centering\includegraphics[height=0.78\textheight]{backup/event_display_numu}
 \end{frame}
 
-\begin{frame}{BDT -- MC -- v2 -- without DS hits}{Backup slides}
+\begin{frame}{BDT -- MC -- wH2 -- without DS hits}{Backup slides}
   \begin{columns}[c]
     \begin{column}{0.48\textwidth}
-      \includegraphics[height=0.7\textheight]{backup/bdt_v2_score_shower}
+      \includegraphics[width=\linewidth]{backup/bdt_wH2_score_shower}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \includegraphics[height=0.36\textheight]{backup/bdt_v2_confusion_shower}\par\vspace{4pt}
-      \includegraphics[height=0.36\textheight]{backup/bdt_v2_importance_shower}
+      \centering\includegraphics[height=0.36\textheight]{backup/bdt_wH2_roc_shower}\par\vspace{4pt}
+      \includegraphics[width=\linewidth]{backup/bdt_wH2_importance_shower}
     \end{column}
   \end{columns}
+  {\scriptsize\soft{Test AUC 0.876 (train 0.884). Importance: drop of the test AUC when one variable is shuffled.}}
 \end{frame}
 
-\begin{frame}{BDT -- MC -- v2 -- with DS hits}{Backup slides}
+\begin{frame}{BDT -- MC -- wH2 -- with DS hits}{Backup slides}
   \begin{columns}[c]
     \begin{column}{0.48\textwidth}
-      \includegraphics[height=0.7\textheight]{backup/bdt_v2_score_ds}
+      \includegraphics[width=\linewidth]{backup/bdt_wH2_score_ds}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \includegraphics[height=0.36\textheight]{backup/bdt_v2_confusion_ds}\par\vspace{4pt}
-      \includegraphics[height=0.36\textheight]{backup/bdt_v2_importance_ds}
+      \centering\includegraphics[height=0.36\textheight]{backup/bdt_wH2_roc_ds}\par\vspace{4pt}
+      \includegraphics[width=\linewidth]{backup/bdt_wH2_importance_ds}
     \end{column}
   \end{columns}
+  {\scriptsize\soft{Test AUC 0.907 (train 0.915). Importance: drop of the test AUC when one variable is shuffled.}}
+\end{frame}
+
+\begin{frame}{BDT -- MC -- wH2 -- input correlations}{Backup slides}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering\includegraphics[width=\linewidth]{backup/bdt_wH2_corr_signal}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering\includegraphics[width=\linewidth]{backup/bdt_wH2_corr_background}
+    \end{column}
+  \end{columns}
+  {\footnotesize\begin{itemize}\setlength{\itemsep}{0pt}
+    \item Largest: V/H fraction vs other fraction ($\approx -0.75$, by construction) and H width vs SciFi hits (0.63 signal, 0.77 background)
+  \end{itemize}}
 \end{frame}

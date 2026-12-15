@@ -11,92 +11,141 @@
     \bottomrule
   \end{tabularx}
   \vspace{0.4cm}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Goals}
-        \begin{itemize}
-          \item Each feature behaves the same way in data and MC
-          \item Electrons and pions are clearly separated for density variables
-        \end{itemize}
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Method}
-        \begin{itemize}
-          \item Plot each feature for data and MC at every beam energy
-          \item Density and density fraction: Gaussian fit of the peak
-          \item Peak position vs beam energy: data vs MC, electrons vs pions
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
+  \begin{block}{Goals}
+    \begin{itemize}
+      \item Each feature behaves the same way in data and MC
+      \item Electrons and pions are clearly separated for density variables
+    \end{itemize}
+  \end{block}
   \decknote{tb-samples}
 \end{frame}
 
-% ===================== Initial discrepancy =====================
-\begin{frame}{Initial data/MC discrepancy for electrons at all energies}{Test beam}
+% ===================== Per-energy data timing windows (2026-12-15) =====================
+\begin{frame}{SciFi timing window per beam energy}{Test beam}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \plottitle{2024, 2 W walls · $e^-$ data}
+      \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \bfseries Energy (GeV) & \bfseries Data window (cc) \\
+        \midrule
+        50  & ($-0.5$, 2.0) \\
+        100 & ($-0.5$, 2.0) \\
+        150 & ($-0.5$, 2.0) \\
+        200 & ($-0.5$, 2.0) \\
+        250 & ($-0.5$, 2.1) \\
+        300 & ($-0.5$, 2.2) \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \plottitle{2023 H8, Fe walls · $\pi$ data}
+      \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \bfseries Energy (GeV) & \bfseries Data window (cc) \\
+        \midrule
+        100 & ($-0.5$, 1.9) \\
+        140 & ($-0.5$, 2.0) \\
+        180 & ($-0.5$, 2.1) \\
+        300 & ($-0.5$, 2.2) \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+  \vspace{0.5cm}
+  \begin{itemize}
+    \item Data windows per energy from the timing study (``New MC'' column, 25th collaboration meeting)
+  \end{itemize}
+  \decknote{tb-windows}
+\end{frame}
+
+% ===================== SND density at 100 GeV (2026-12-15) =====================
+\begin{frame}{SND density at 100 GeV with the new timing windows}{Test beam}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
-      \centering\includegraphics[width=\linewidth]{tb/h_density_250_std_window}
+      \centering\includegraphics[width=\linewidth]{tb/snd_density_100}
     \end{column}
     \begin{column}{0.42\textwidth}
-      \plottitle{What we see}
+      \plottitle{SND density, 100 GeV}
+      {\footnotesize\soft{Data window ($-0.5$, 2.0) cc, MC ($-0.5$, 2.0) cc}}\par\vspace{4pt}
       \begin{itemize}
-        \item $e^-$ data are electron-like: separated from $\pi^+$ MC
-        \item Data peak is far below the $e^-$ MC
-        \item Same result at every energy, 150--300 GeV
+        \item $e^-$ data and $e^-$ MC overlap: same peak position and width
+        \item $\pi^+$ MC: mostly at low density
       \end{itemize}
       \vspace{0.4cm}
-      \conclusion{Data showers look less dense: are hits lost in data? Next: the timing window.}
+      \conclusion{With this selection data and MC electrons agree.}
     \end{column}
   \end{columns}
-  \decknote{tb-dist}
+  \decknote{tb-snd100}
 \end{frame}
 
-% ===================== Timing window =====================
-\begin{frame}{Applying a wider data timing window}{Test beam}
-  \begin{columns}[T]
-    \begin{column}{0.4\textwidth}
-      \plottitle{Window of ($-0.5$, 1.2) cc}
-      \centering\includegraphics[height=0.56\textheight]{tb/peak_vs_energy_window_1p2}
+% ===================== Gaussian fit, SND density (2026-12-15) =====================
+\begin{frame}{From distributions to peak positions: Gaussian fit}{Test beam}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering\includegraphics[width=\linewidth]{tb/snd_density_100_fit}
     \end{column}
-    \begin{column}{0.4\textwidth}
-      \plottitle{Window of ($-0.5$, 2.0) cc}
-      \centering\includegraphics[height=0.56\textheight]{tb/peak_vs_energy_window_2p0}
+    \begin{column}{0.42\textwidth}
+      \plottitle{Example: SND density, 100 GeV}
+      \begin{itemize}
+        \item Gaussian fit around the peak of each distribution: $e^-$ data, $e^-$ MC, $\pi^+$ MC
+        \item The fitted mean is the \textbf{peak position}
+        \item Repeated for data and MC at every beam energy, 50--300 GeV
+      \end{itemize}
+      \vspace{0.3cm}
+      \conclusion{Peak position vs beam energy: one plot compares data and MC at all energies.}
     \end{column}
   \end{columns}
-  \vspace{4pt}
-  \footnotesize
-  \begin{itemize}\setlength{\itemsep}{0pt}
-    \item $e^-$ density, data/MC (150--300 GeV): closer to 1 for window of ($-0.5$, 2.0) cc
-    \item MC window 1.2 or 2.0 cc: identical peaks. Only the data window matters.
-    \item \textcolor{sndorange}{Note: the 100 GeV electron point is clearly low}
-  \end{itemize}
-  \decknote{window}
+  \decknote{tb-fit}
 \end{frame}
 
-% ===================== Run 100916 =====================
-\begin{frame}{Run 100916 fixes the 100 GeV point}{Test beam}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \plottitle{\phantom{R}}
-      \centering\includegraphics[height=0.6\textheight]{tb/h_density_250_window_2p0}
+% ===================== SND density peak vs energy (2026-12-15) =====================
+\begin{frame}{SND density: peak position vs beam energy}{Test beam}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering\includegraphics[width=\linewidth]{tb/snd_density_peak_vs_energy}
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \plottitle{Run 100916}
-      \centering\includegraphics[height=0.6\textheight]{tb/peak_vs_energy_run100916}
+    \begin{column}{0.42\textwidth}
+      \plottitle{$e^-$ data vs $e^-$ MC, 2024, 2 W walls}
+      \begin{itemize}
+        \item 50--150 GeV: data and MC agree within 3\%
+        \item 200--300 GeV: MC above data by 15--25\%
+      \end{itemize}
+      \vspace{0.4cm}
+      \conclusion{Good agreement at low energy; data and MC move apart as the energy grows.}
     \end{column}
   \end{columns}
-  \vspace{6pt}
-  \conclusion{100 GeV density fraction data/MC: closer to 1 for run 100916}
-  \decknote{run100916}
+  \decknote{tb-snd-peak}
+\end{frame}
+
+% ===================== H density fraction with the final windows (2026-12-15, merges old slides) =====================
+\begin{frame}{H cluster 1 density fraction with the new timing windows}{Test beam}
+  \vspace{-0.1cm}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \plottitle{Test beam: $e^-$ peak vs beam energy}
+      \centering\includegraphics[height=0.50\textheight]{tb/h_density_fraction_peak_vs_energy_win}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \plottitle{Neutrino MC: mean $f_1$ vs neutrino energy}
+      \centering\includegraphics[height=0.50\textheight]{mc/energy_vs_h_density_fraction_mean}
+    \end{column}
+  \end{columns}
+  \par\vspace{2pt}
+  {\footnotesize\begin{itemize}\setlength{\itemsep}{0pt}
+    \item Larger data/MC disagreement than for SND density: MC above data by up to 35\%, not explained yet
+    \item Test beam: $f_1$ almost constant with beam energy
+    \item Neutrino MC: at low energy $f_1$ should increase with energy $\Rightarrow$ this behaviour is not well understood
+  \end{itemize}}
+  \decknote{tb-fraction-window}
 \end{frame}
 
 % ===================== e/pi separation, MC =====================
 \begin{frame}{Electrons and pions well separated at all energies (MC)}{Test beam}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
-      \centering\includegraphics[width=\linewidth]{tb/peak_vs_energy_mc_e_pi}
+      \centering\includegraphics[width=\linewidth]{tb/peak_vs_energy_mc_e_pi_win}
     \end{column}
     \begin{column}{0.42\textwidth}
       \plottitle{Horizontal density fraction}
@@ -113,7 +162,7 @@
 \begin{frame}{Electrons and pions well separated at all energies (data)}{Test beam}
   \begin{columns}[c]
     \begin{column}{0.55\textwidth}
-      \centering\includegraphics[width=\linewidth]{tb/peak_vs_energy_data_e_pi}
+      \centering\includegraphics[width=\linewidth]{tb/peak_vs_energy_data_e_pi_win}
     \end{column}
     \begin{column}{0.42\textwidth}
       \plottitle{Horizontal density fraction}

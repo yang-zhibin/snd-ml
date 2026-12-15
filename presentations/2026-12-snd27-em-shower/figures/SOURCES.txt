@@ -52,3 +52,38 @@ backup/bdt_v2_confusion_ds.png <- deck asset c8698ff97ac44d9172e23d1bff40ef7f
 backup/bdt_v2_score_ds.png <- deck asset 99dc90c8eaa97725f53198da797d2647
 backup/bdt_v2_importance_ds.png <- deck asset fb353fba87ecf84907c5f4daabad1be0
 diagrams/*.pdf <- SVG drawings in the deck slides, converted with rsvg-convert
+
+# Added 2026-12-10 (slide revision)
+O=/afs/cern.ch/work/s/svicenti/snd-ml-outputs
+mc/snd_density_20fb.png <- $O/shower-features/mc-neutrino/yield-20fb-v1-clean/plots/1d/density_sndsw_scifi/selected/plot.pdf (pdftocairo -r 150, trimmed)
+tb/h_density_fraction_250_std.png <- $O/shower-features-testbeam/testbeam/testbeam-full-v2/plots-by-energy/selected/silvia__scifi_horizontal_cluster1_density_fraction/E250GeV.pdf
+tb/h_density_fraction_250_fit.png <- $O/shower-features-testbeam/testbeam/testbeam-full-v2/peak-vs-energy/selected/silvia__scifi_horizontal_cluster1_density_fraction/fits.pdf page 6 (250 GeV)
+bdt/tb_score_pions.png <- scripts/pion_scores.py applied to $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1 (shower/model.json + events.npz), LCG_107
+misc/evd_nue_s5.png, misc/evd_numu_s3.png <- crops of backup/event_display_nue.png (station 5) and backup/event_display_numu.png (station 3)
+# 2026-12-15 (pdftocairo -r 150, white margins trimmed with PIL)
+mc/h_width_20fb.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-width-all/plots/1d/silvia__scifi_horizontal_cluster1_width/selected/plot.pdf
+mc/h_width_ds_le6.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-width-ds-le6/plots/1d/silvia__scifi_horizontal_cluster1_width/ds_le6/plot.pdf
+mc/snd_density_20fb_lin.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-snd-density-all/plots/1d/density_sndsw_scifi/selected/plot.pdf
+tb/snd_density_100.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/density_sndsw_scifi/E100GeV.pdf
+tb/snd_density_100_fit.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/peak-vs-energy/selected/density_sndsw_scifi/fits.pdf page 2 (100 GeV)
+tb/snd_density_peak_vs_energy.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/peak-vs-energy/selected/density_sndsw_scifi/peak_vs_energy_data_vs_mc_electron.pdf
+# 2026-12-15 (b)
+tb/h_density_fraction_peak_vs_energy_win.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/peak-vs-energy/selected/silvia__scifi_horizontal_cluster1_density_fraction/peak_vs_energy_data_vs_mc_electron.pdf
+tb/peak_vs_energy_mc_e_pi_win.png <- same dir, peak_vs_energy_mc.pdf
+tb/peak_vs_energy_data_e_pi_win.png <- same dir, peak_vs_energy_data_W_Fe.pdf
+mc/energy_vs_h_density_fraction_nue_cc.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-2d-energy-all/plots/2d/energy_vs_horizontal_density/selected/plot.pdf (CC nue pad cropped)
+mc/energy_vs_h_density_fraction_mean.png <- /shower-features/mc-neutrino/yield-20fb-v13-2d-energy-all/plots/2d/energy_vs_horizontal_density/selected/plot.pdf page 2 (mean profile, page title cropped)
+backup/win_hdens_{1..6}.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/silvia__scifi_horizontal_cluster1_density/E{50,100,150,200,250,300}GeV.pdf
+backup/win_hfrac_{1..6}.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/silvia__scifi_horizontal_cluster1_density_fraction/E{50,100,150,200,250,300}GeV.pdf
+backup/win_hwidth_{1..6}.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/silvia__scifi_horizontal_cluster1_width/E{50,100,150,200,250,300}GeV.pdf
+tb/h_width_peak_vs_energy_win.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/peak-vs-energy/selected/silvia__scifi_horizontal_cluster1_width/peak_vs_energy_data_vs_mc_electron.pdf
+mc/energy_vs_h_width_mean.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-2d-energy-all/plots/2d/energy_vs_horizontal_width/selected/plot.pdf page 2 (mean profile, page title cropped)
+mc/muon_dis_energy_vs_h_density_fraction_mean.png <- $O/shower-features/mc-muon/muondis-cvilela-sub10-w20fb-2d-energy/plots/2d/energy_vs_horizontal_density/selected/plot.pdf page 2 (mean profile, page title cropped)
+bdt/wH2_roc_ds.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/shower_plus_ds/roc.png
+bdt/wH2_score_shower.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/shower/score.png
+bdt/wH2_importance.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/shower_plus_ds/feature_importance.png
+backup/bdt_wH2_{score,roc}_{shower,ds}.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/{shower,shower_plus_ds}/{score,roc}.png
+backup/bdt_wH2_importance_{shower,ds}.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/{shower,shower_plus_ds}/feature_importance_permutation.png
+backup/bdt_wH2_corr_{signal,background}.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/shower/correlation_{signal,background}.png
+bdt/tb_wH2_{roc_mc,roc_data,score_data_vs_mc}.png <- $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-wH2/shower/{roc_mc,roc_data,score_data_vs_mc}.png (bdt_testbeam.py --variables wH2 --run testbeam-full-windows-width-run100916)
+bdt/tb_wH2_score_pions.png <- scripts/pion_scores.py applied to $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-wH2, LCG_107

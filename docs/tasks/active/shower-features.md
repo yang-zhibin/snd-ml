@@ -2073,3 +2073,188 @@ condor_submit_dag -import_env -maxjobs 40 production.dag (uses rescue002) from <
 <run>/logs/dag on lxplus926 with LCG_107 env (snakemake/envs/env_lcg.sh): condor_submit_dag -import_env -maxjobs 40
 production.dag -> DAGMan 13284635 (USING RESCUE DAG production.dag.rescue002; 33 done, 32 nodes to run).
 Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+
+2026-12-04 10:20 status check (lxplus926): condor_q empty. muondis-cvilela-sub10-shape-v1 FAILED again: DAGMan
+13284635 aborted 09:59:48, 41 done / 21 failed / 3 futile, production.dag.rescue003 written, no complete.json.
+Not done: s32, s34-37, s40-50, s54, s55, s58, s59, s61. All 21 ran on the single node b9g18p4177 (black-hole node,
+fails fast and absorbs retries): logs/source-N.log "ERROR: sndsw/latest-event_level_info_output-release was not
+found" -> ModuleNotFoundError SndlhcGeo. Not resubmitted. Proposed: also exclude b9g18p4177 in
+logs/dag/{source,stage}.sub and make_dag.py, then resubmit rescue003 as before.
+2026-12-04 10:30: user approved. Added (TARGET.Machine =!= "b9g18p4177.cern.ch") to requirements in
+<run>/logs/dag/{source,stage}.sub and ~/shower-configs/make_dag.py (backups *.bak-20261204b). Quota 78%.
+Resubmitted from <run>/logs/dag on lxplus926 with LCG_107 env: condor_submit_dag -import_env -maxjobs 40
+production.dag -> DAGMan 13284785 (rescue003; 41 done, 21 sources + 3 downstream to run).
+Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+Note: a single bad node can absorb all retries in seconds; if it fails again, check hosts in <run>/logs/source-N.log.
+
+### 2026-12-04 — BDT v3-v5, neutral hadrons, legend N, y-axis fix (svicenti)
+
+muondis-cvilela-sub10-shape-v1 DONE: DAGMan 13284785 (rescue003) finished 11:32, 65/65 nodes, plots/complete.json.
+BDT (bdt_cc_nue.py, new options --drop/--add VAR; user's file edit = v3 FEATURES). All with --run
+mc-neutrino/yield-20fb-v1-normL, events.npz copied from bdt-cc-nue-v12-v2 (cache reused when it holds all variables).
+Outputs mc-neutrino/bdt-cc-nue-v12-v{3,4,5}/ + .log. AUC test weighted shower / shower+count_ds:
+v2 (10 vars) 0.8821/0.9107; v3 (file: V1/H1 frac, other frac, total clusters, SciFi hits, V1/H1 station) 0.8788/0.9080;
+v4 = v3 + V cluster1 density 0.8807/0.9097; v5 = v2 minus V1/H1/other density fractions 0.8813/0.9102.
+Legend N: commit 358ebb7 (this branch): plot.legend_entries: true -> label ", N=<valid_entries>" (1D only).
+y-axis: unit-area ymax = 1.35 x tallest curve (from e7e1add); muonDIS branches had max(ymax,1)*1.35.
+Merged task/silvia-shower-algorithm into task/silvia-muondis (28db11c) and task/silvia-muondis-weight (1ac1fd9)
+(conflict build_muondis_catalogue.py: kept weighted version); converter code unchanged, so sources reusable.
+Replots (reuse sources, new hist+plots): plot configs ~/shower-configs/plotting-muondis{,-unweighted}.yaml.
+- mc-muon/muondis-cvilela-sub10-w20fb-v2 from ../snd-ml-muondis-weight, finish job HTCondor 13285015.
+- mc-muon/muondis-cvilela-sub10-shape-v2 from ../snd-ml-muondis, finish job HTCondor 13285346.
+  Plans: write_plan.py with FEATURE_DEV_SNAKEMAKE=$(cat .feature-dev-snakemake) and --profile
+  /afs/cern.ch/work/s/svicenti/venvs/shower-snakemake-9.17.2-lcg107/profiles/htcondor (other worktrees lack the
+  saved profile files). Status: condor_q <id>; tail <run>/logs/finish/finish.out. Done when <run>/plots/complete.json.
+Neutral hadrons: worktree ../snd-ml-neutral-hadrons, branch task/silvia-neutral-hadrons (32fab5c + merge d1a89f4):
+source domain 8 mc_neutral_hadron, dataset mc-neutral-hadron, tool build_neutral_hadron_catalogue.py.
+Catalogue ~/shower-configs/catalogues/mc_neutral_hadron_ftfp_e10k.csv: FTFP_BERT, neutrons (2112) + K0L (130),
+bins 5_10..150_200 (no _highstat), ~10k events per bin (max 100 files/bin; neutrons >100 GeV only 1000/bin since
+10 events per file), 581 sources, groups nh_neutron / nh_k0l. Test 300 events neu_50_60: converter + validator PASS,
+94% with SciFi hits. Run mc-neutral-hadron/nh-ftfp-e10k-shape-v1 (shape, hist v12, plotting-neutral-hadron.yaml,
+dataset ~/shower-configs/datasets-neutral-hadron.yaml), DAG make_dag.py --source-hours 3 -> DAGMan 13285016.
+Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+Known: feature_production/tests/test_root_plots.py fails to import (circular 'from cli import find_snakemake'),
+independent of these changes; test_campaign 10/10 OK in main checkout and NH worktree.
+Next: check the three jobs; then ask which mc-neutrino runs to replot with N in the legend.
+2026-12-07 status check (lxplus926): NH DAGMan 13285016 FAILED 2026-12-04 12:07 (181 done, 400 failed,
+3 futile; rescue production.dag.rescue001; no plots/). All 400 failures = the 100_150 and 150_200 bins (neutrons
+and K0L, 100 sources each); all bins <=100 GeV OK. Error in digi_2_features.py:219 init_event_geometry:
+Scifi::InitEvent(SNDLHCEventHeader*) 'could not convert argument 1'. Cause: those input files (created Mar 2023)
+have only FairEventHeader in branches EventHeader/EventHeader. (no SNDLHCEventHeader); files <=100 GeV
+(Aug 2023) have SNDLHCEventHeader. Checked with ROOT in run_export.sh env on neu_90_100/10 vs neu_100_150/10.
+Fix (uncommitted, worktree ../snd-ml-neutral-hadrons): feature_dev/sources.py routes MC_neutral_hadron to
+convertData/digi_2_features_mc_muon.py (existing legacy FairEventHeader wrapper, now allows MC_neutral_hadron);
+test added in feature_dev/tests/test_sources.py (17/17 OK, LCG_107). sndsw source: without InitEvent
+eventHeader=0 -> default alignment tag "" (= position tag selected for MC runId>=1e5).
+Rescue DAG NOT usable: plan.json stores code sha256 and worker check_code refuses changed code -> new plan needed.
+2026-12-07 local tests (lxplus926, run_export.sh SNDSW env, plugin.json of v1, 200 events max):
+(a) wrapper on FTFP neu_100_150/10: exit 0, 'Legacy MC FairEventHeader detected', 10 events (10/file), features filled.
+(b) neu_90_100/10, normal converter vs InitEvent skipped: 453 branches x 200 events identical -> skipping InitEvent
+does not change MC features. Test files deleted afterwards.
+Committed 8a53c0f on task/silvia-neutral-hadrons (user OK). Run mc-neutral-hadron/nh-ftfp-e10k-shape-v2 (lxplus926,
+LCG env, from ../snd-ml-neutral-hadrons): FEATURE_DEV_SNAKEMAKE=<main checkout .feature-dev-snakemake> python3
+~/shower-configs/write_plan.py feature_production/cli.py --dataset mc-neutral-hadron --dataset-config
+~/shower-configs/datasets-neutral-hadron.yaml --plugin silvia --sample full --normalization shape --hist-config
+~/shower-configs/histograms-v12.yaml --plot-config ~/shower-configs/plotting-neutral-hadron.yaml --profile <htcondor
+profile> --run nh-ftfp-e10k-shape-v2 (581 sources; plan differs from v1 only in code/commit-derived fields);
+make_dag.py <run> ../snd-ml-neutral-hadrons --source-hours 3; condor_submit_dag -import_env -maxjobs 40 -> DAGMan
+13299496 (2026-12-07 11:23). Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out.
+Done when <run>/plots/complete.json. v1 dir kept until v2 succeeds (user to decide deletion).
+BDT v6 = v4 minus V cluster1 station (--add silvia__scifi_vertical_cluster1_density --drop
+silvia__scifi_vertical_cluster1_station; 7 vars): AUC test weighted 0.8800 / +count_ds 0.9090. Output bdt-cc-nue-v12-v6/.
+BDT v7 = v6 minus scifi_cluster_total_count (--add silvia__scifi_vertical_cluster1_density --drop
+silvia__scifi_vertical_cluster1_station scifi_cluster_total_count; 6 vars). Output bdt-cc-nue-v12-v7/ (AUC in .log).
+2026-12-04: testbeam BDT e vs pi (user: train on half MC, test MC + data, keep 2023 H8). New tool
+feature_production/tools/bdt_testbeam.py (uncommitted): v7 variables (+count_ds variant), E in [100,200] GeV,
+MC 2024 W train 40% / early stop 10% / test 50%, equal weight per (class, energy). Input sources of
+testbeam-full-v4-run100916 (257 sources used; skip non-numeric temp dirs). Output
+shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1/{shower,shower_plus_ds}/ + .log.
+MC test AUC 0.9885 (train 0.9946); data AUC: e200/pi180 2024 W 0.948, e150/pi180 W 0.864, e100 W/pi100 Fe 0.352,
+e150 W/pi140 Fe 0.762, e200 W/pi180 Fe 0.912. At the cut giving 90% MC-test e efficiency: data e 100/150/200 pass
+0.0/0.002/0.03. Cause: strong data/MC disagreement in inputs (medians, e: V1 density MC 1.0e4-2.0e4 vs data
+2.4e3-5.6e3, count_ds MC 72-100 vs data 19-29; pi180: count_scifi MC 38 vs data 156, V1 density 6 vs 30).
+The MC-trained BDT does not transfer to data. Open: understand the MC/data difference before using MC training,
+or train on data with beam labels (contamination).
+2026-12-09: BDT score vs V cluster 1 density, 2D, MC and data separately (request pasted by user). New tool
+feature_production/tools/bdt_score_vs_density.py (uncommitted): reuses bdt-testbeam-e-pi-100-200-v1/events.npz and
+<variant>/model.json (no retraining); MC test half vs data 2024 W; e100/150/200, pi180; also V density fraction.
+Command (LCG_107, lxplus926): python3 feature_production/tools/bdt_score_vs_density.py --bdt
+/afs/cern.ch/work/s/svicenti/snd-ml-outputs/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-v1
+Output <bdt>/{shower,shower_plus_ds}/score_vs_density/{score_vs_vertical_cluster1_density{,_fraction}_{mc,data}.{pdf,png},correlation.csv}.
+Spearman (shower, density) MC e100/150/200/pi180 0.70/0.72/0.60/0.58; data 0.29/0.57/0.36/0.26.
+Density fraction: MC 0.53/0.58/0.37/-0.07, data ~0 for e. Data density has a sharp upper edge at ~1e4 in all
+samples (MC e reaches 3e4): possible saturation/cap in data, to check.
+2026-12-09: BDT diagnostics for Zhibin (feature importance, confusion matrix, learning curve, all versions). New tool
+feature_production/tools/bdt_diagnostics.py (uncommitted): no retraining; evaluates saved model.json with the first k
+trees on the same hash splits; writes learning_curve, confusion_matrix (score >= 0.5), diagnostics.json in each
+<version>/<variant>/, plus importance_vs_version_{shower,shower_plus_ds} in mc-neutrino/bdt-diagnostics-summary and
+testbeam/bdt-diagnostics-summary. Reproduced test AUCs match summary.json for all versions. v1 had no events.npz:
+rebuilt bdt-cc-nue-v12-v1/events.npz (15 vars) from yield-20fb-v1-normL with bdt_cc_nue.load.
+Findings: test AUC plateaus after ~200 trees; train keeps rising (gap 0.008 testbeam, 0.01-0.017 cc_nue), test never
+degrades -> mild memorisation, no harmful overfit. Confusion at 0.5 (cc_nue, all versions): CC_nue 0.78-0.79 pass,
+CC_numu 0.17-0.18, NC_nue 0.29-0.30, NC_numu 0.18. Bundle for sharing:
+/afs/cern.ch/work/s/svicenti/snd-ml-outputs/bdt-diagnostics-bundle-20261209{,.zip} (103 files, README.txt).
+AFS work ACL gives others only 'l': the bundle must be sent (zip) or put on CERNBox; not in git.
+
+### 2026-12-10 — Testbeam per-energy SciFi data windows + 7 p.e. threshold (svicenti)
+
+User request (table from 25th Collab Meeting, indico 1684413): data timing windows per geometry/energy from
+column "New MC + 7pe", applied per energy to all catalogue runs (catalogue unchanged); MC window fixed -0.5 2.0;
+SciFi hit threshold GetSignal(0) >= 7 p.e. on data and MC. Table "0.5-X" read as [-0.5, X] cycles.
+Code in ~/snd-ml-testbeam (task/silvia-testbeam-plots, uncommitted, on top of bcd95d8):
+convertData/scifi_timing.py (--scifi-min-signal-pe, load_data_window_table/source_settings/filter_signal;
+min_signal_pe enters effective policy only when set, so old products still validate), digi_2_features.py and
+digi_2_hits3D.py (threshold right after selectHits, both converters), feature_production/cli.py
+(--scifi-data-window-table -> per-job scifi_timing; table stored in plan.json), new table
+feature_dev/scifi_windows/testbeam_new_mc_7pe_v1.yaml, test in feature_production/tests/test_scifi_timing.py.
+Tests (lxplus926, LCG_107): test_scifi_timing 7/7, test_campaign, test_testbeam_validation, test_batch OK;
+test_scifi_timing_sndsw OK (run_export.sh). Pre-existing, unrelated: test_plugin
+test_inherited_baseline_outputs_not_exported fails also on clean tree; convertData shard test uses /tmp/zhibin.
+Dry assignment over the testbeam catalogues verified: Fe 2023 100/140/180/300 -> 1.9/2.0/2.1/2.2 (240 GeV not
+in catalogue); W 2024 e- 100/150/200/250/300 -> 2.0/2.0/2.0/2.1/2.2 (200/250/300 use catalogue runs
+100902/100904/100905, not table runs 100924/100931/100926); W 2024 e- 50 and pi+-180 not in table -> -0.5 2.0.
+Not submitted. Next action: user OK to commit, then plan run, e.g. testbeam-7pe-run100916 with
+--scifi-data-window-cycles -0.5 2.0 --scifi-mc-window-cycles -0.5 2.0 --scifi-min-signal-pe 7
+--scifi-data-window-table feature_dev/scifi_windows/testbeam_new_mc_7pe_v1.yaml (write_plan.py + make_dag.py as before).
+2026-12-10 (cont.): committed 348d4ee in ~/snd-ml-testbeam (task/silvia-testbeam-plots, not pushed).
+Plan testbeam-full-7pe-run100916 (489 sources; full, default hist/plot settings as full-v4; windows table + MC
+-0.5 2.0 + --scifi-min-signal-pe 7; FEATURE_DEV_SNAKEMAKE=<venv shower-snakemake-9.17.2-lcg107>/bin/snakemake).
+Smoke test source 76 (e- 50 GeV run100932, 26 events) locally: converted + validated, but SciFi hits/event
+14.2 (v4) -> 0.3. v4 per-hit QDC = GetSignal(0): MC median 2-5 (p90 <= 5.2), W data 1.4-6.3 (p90 ~7-8),
+Fe data 0.25-1.5. So '>= 7' on GetSignal(0) removes nearly all hits; "7pe" in the slide is probably the
+MC digitisation threshold of "New MC", not an offline hit cut -> to clarify with slide author.
+User decision: run both. Second plan testbeam-full-windows-run100916 (same, no p.e. cut).
+DAGs (make_dag.py defaults: source 4 GB/6 h retry 2) submitted lxplus926 11:35, LCG env,
+condor_submit_dag -import_env -maxjobs 40: 7pe -> DAGMan 13305747; windows -> DAGMan 13305788.
+Status: condor_q -dag svicenti; tail <run>/logs/dag/production.dag.dagman.out. Done when <run>/plots/complete.json.
+Next: on both runs (LCG, from ~/snd-ml-testbeam) plot_testbeam_by_energy.py <run> and
+fit_testbeam_peaks.py <run> --min-x-fraction 0.02 --combined-data; compare with testbeam-full-v4-run100916.
+Do not modify ~/snd-ml-testbeam while these DAGs run (worker check_code).
+2026-12-10 15:20: AFS work quota 98% -> testbeam 7pe/windows DAGs lost sources (7pe 37 failed, windows 23; Errno 39
+temp cleanup). Freed AFS (sources/ of testbeam-full-v3-gap1, small-v1, small-v2 deleted, user OK) -> 88%.
+Plan: when both DAGs exit, resubmit (rescue DAG) from <run>/logs/dag: condor_submit_dag -import_env -maxjobs 40 production.dag.
+MC width study moved to worktree ~/snd-ml-cluster-width (task docs/tasks/active/cluster-width.md there).
+2026-12-10: sources/ of testbeam-clk500-d20-m20 deleted (user OK; no plan reuses it; plots/histograms kept).
+2026-12-11: AFS full again (97%) -> 7pe rescue001 left s103 failed, windows 30 failed (quota). sources/ of
+testbeam-full-v4-run100916, -windows-, -7pe- moved to /eos/user/s/svicenti/snd-ml-outputs/shower-features-testbeam/
+testbeam/<run>/sources (cp -a, names+sizes verified: 1924/1836/1952 files), AFS path is now a symlink -> AFS 51%.
+Rescue DAGs resubmitted ~10:05 (see condor_q -dag); then plot_testbeam_by_energy.py + fit_testbeam_peaks.py.
+2026-12-11: testbeam-full-7pe-run100916 DONE 11:51 (rescue002), testbeam-full-windows-run100916 DONE 13:58 (rescue001).
+plot_testbeam_by_energy.py and fit_testbeam_peaks.py --min-x-fraction 0.02 --combined-data run on both (~/snd-ml-testbeam
+348d4ee, LCG) -> <run>/plots-by-energy, <run>/peak-vs-energy. testbeam-full-v4-run100916 never produced histograms/plots
+(DAG left at rescue001), so comparison uses testbeam-full-v2 (-0.5 1.2) and clk500-d20-m20-run100916 (-0.5 2.0, small).
+e- W data/MC of means: windows run ~ d20-m20 (count_scifi 0.66-0.85, H density fraction 0.75-1.03); 7pe run:
+count_scifi 0.44-1.74, qdc 0.95-5.9, V cluster1 density fraction 0.04-0.65 (threshold removes most MC hits).
+2026-12-14 SciFi MC threshold: default 3.5 p.e. = run_digiSND.py -ts/--thresholdScifi (default 3.5) -> Scifi/nphe_min;
+applied in sndsw shipLHC/sndScifiHit.cxx (ly_total > nphe_min sets flag; isValid() false below). MC GetSignal(0) is QDC =
+A*Npix+B (A~0.172, B~-1.31, smeared). So the 7pe run cut (GetSignal(0) >= 7) is ~48 p.e. in MC, NOT 7 p.e.
+7 p.e. in MC QDC ~ -0.11. testbeam-full-7pe-run100916 results are therefore not a 7 p.e. threshold.
+2026-12-14 fit_testbeam_peaks.py (~/snd-ml-testbeam, uncommitted): data-vs-MC lower pad now (MC - Data)/Data (ref line 0, err = (m/d)*sqrt((de/d)^2+(me/m)^2)). Regenerated peak-vs-energy of testbeam-full-{windows,7pe}-run100916 (--min-x-fraction 0.02 --combined-data).
+2026-12-14 fit_testbeam_peaks.py DEFAULT_FEATURES += density_sndsw_scifi (uncommitted); reran on testbeam-full-{windows,7pe}-run100916 -> peak-vs-energy/selected/density_sndsw_scifi/.
+2026-12-14 testbeam cluster-1 width: cherry-picked 508da77 onto task/silvia-testbeam-plots -> a772f20 (schema conflict:
+kept both blocks). test_plugin: only pre-existing failure. Plans (same commands as windows/7pe + --feature-root
+/eos/user/s/svicenti/snd-ml-outputs/shower-features-testbeam): testbeam-full-windows-width-run100916 DAGMan 13339429,
+testbeam-full-7pe-width-run100916 DAGMan 13339430 (489 sources each, sources on EOS). fit_testbeam_peaks.py
+DEFAULT_FEATURES += H/V cluster1 width (uncommitted). Next: when done, plot_testbeam_by_energy.py <run> and
+fit_testbeam_peaks.py <run> --min-x-fraction 0.02 --combined-data. 7pe cut is QDC>=7 (~48 p.e. in MC), see above.
+2026-12-14 testbeam QDC per hit binning: observed-extent range reaches ~3184 (rare outliers) -> 65-wide bins, all in first
+bin. Config ~/shower-configs/histograms-tb-qdc-per-hit.yaml (scifi_cluster_qdc_per_hit + silvia__ version, range [0,10],
+50 bins, overflow folded; like MC neutrino 0.26-9.9). Reuse of testbeam-full-windows-run100916 sources impossible (plugin
+spec changed with width; worktree at 348d4ee rejected: plugin). User OK: when testbeam-full-{windows,7pe}-width-run100916
+finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> --hist-config histograms-tb-qdc-per-hit.yaml
+--dataset-config/window table as in the width plans; then plot_testbeam_by_energy.py on them.
+2026-12-14 talk: Conclusions + open question merged into one slide (sections/05_takeaways.tex, new macro \takeawaysmall in 00_macros.tex; notes takeaways+question on that slide). Rebuilt main.pdf (latexmk -g), no overfull. Uncommitted.
+2026-12-15 talk edits (uncommitted): slide 2 conclusion removed; slide 5 adds W1, no 'new'/'for comparison'/bottom line; slide 7 SND density linear (v13 snd-density-all), log bullet removed; slide 8 DS line removed; slide 9 f_other label; new width slide; slide 11 Method removed; new slides windows table, SND 100 GeV, fit (SND 100 GeV, replaces old 250 GeV fit), SND peak vs E. Backup of sections in scratchpad talk-bak-1215. Open: slide 10 changes; place of 'Initial discrepancy' and 'wider window' slides.
+2026-12-15 talk edits (b) done
+2026-12-15 talk: slide 17 right plot = mean f1 profile (2D page 2). Backup: old 3 H-density sixgrids (1.2/2.0 cc, run 100980/100916) replaced by H density, H density fraction, H width per energy from testbeam-full-windows-width-run100916 (figures/backup/win_{hdens,hfrac,hwidth}_1..6). main-20261215.pdf = copy of main.pdf for the IDE viewer.
+2026-12-15 talk: slide 11 neutral hadrons only; new slide 12 muon DIS (H f1 + mean profile from muondis-cvilela-sub10-w20fb-v2 2D page 2). 40 pages.
+
+## 2026-12-15 — BDT wH2 in the talk + test-beam BDT wH2
+- bdt_testbeam.py: new `--variables {v7,wH2}` (default v7).
+- Test-beam BDT wH2 on testbeam-full-windows-width-run100916 (new per-energy data windows):
+  $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-wH2 (log alongside). MC AUC 0.988;
+  data e100 W / pi100 Fe 0.850 (v1: 0.352); data e passing 90% MC-e cut 48/65/80% at 100/150/200 (v1: 0/0.2/3%).
+- Comparison run (v7 variables, new windows): bdt-testbeam-e-pi-100-200-v7-windows (running, lxplus926).
+- Talk: 04_bdt.tex, 99_backup.tex (table + wH2 score/ROC/importance + correlations), 05_takeaways.tex, notes updated.
+- Next: when v7-windows finishes, state in talk whether the improvement comes from the windows or from the width.
+- v7-windows done: data e100/pi100 Fe AUC 0.864, data e pass 48/65/84% -> gain is from the new timing windows, not the width. Stated on slide 24 and conclusions.

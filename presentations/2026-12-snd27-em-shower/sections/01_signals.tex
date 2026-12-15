@@ -5,7 +5,7 @@
   {\fontsize{26}{30}\selectfont\bfseries\color{sndlight}
    Electromagnetic Shower\\[2pt] Clustering in SND@LHC\par}
   \vspace{1.2cm}
-  {\color{sndpale}\large 27\textsuperscript{th} SND@LHC Collaboration Meeting\par}
+  {\color{sndpale}\large 27\textsuperscript{th} SND@LHC Collaboration Meeting · 16/12/2026\par}
   \vspace{0.9cm}
   {\color{sndeyedark}\small
    Student: \textbf{\color{sndlight}Silvia Vicentini} \;·\;
@@ -20,110 +20,111 @@
 \end{frame}
 }
 
-% ===================== Signals =====================
-\begin{frame}{SND@LHC · Types of Signal of Interest}{Signal}
-  \vspace{0.1cm}
-  
-  \begin{columns}[T]
-    \sigcard{\nue{} CC}{feyn_nue_cc}{$\nu_e\,N \xrightarrow{\;W\;} e^-\,X$}
-      {\item Compact EM shower from the electron ($X_0$ in W = 3.5\,mm)
-       \item Hadronic shower from the nucleon ($X$)}
-    \sigcard{\numu{} CC}{feyn_numu_cc}{$\nu_\mu\,N \xrightarrow{\;W\;} \mu^-\,X$}
-      {\item Muon track reaching the downstream (DS) planes
-       \item Hadronic shower from the nucleon ($X$)}
-    \sigcard{NC}{feyn_nc}{$\nu\,N \xrightarrow{\;Z\;} \nu\,X$}
-      {\item Hadronic shower only; the outgoing $\nu$ escapes}
-  \end{columns}
-  \decknote{0be877c4}
-\end{frame}
-
-% ===================== Topology =====================
-\begin{frame}{What each interaction leaves in SciFi and muon system}{Motivation}
-  
-  \hfill\begin{minipage}{0.66\textwidth}\scriptsize\color{sndsoft}
+% ===================== Signals and topology =====================
+\begin{frame}{Signals of interest and what they leave in the detector}{Signal}
+  \vspace{-0.05cm}
+  \hspace*{0.215\textwidth}\begin{minipage}{0.50\textwidth}\tiny\color{sndsoft}
     \makebox[0.47\linewidth][l]{Target: W/emulsion walls + SciFi}%
     \makebox[0.35\linewidth][l]{Muon system · US planes}%
-    \makebox[0.18\linewidth][r]{DS planes}\end{minipage}\par\vspace{3pt}
-  \toporow{\nue{} CC}{Dense EM core on the hadronic shower. No DS hits.}{topo_nue_cc}
-  \toporow{\numu{} CC}{Wide shower + muon track: DS hits.}{topo_numu_cc}
-  \toporow{NC}{Wide, sparse shower. No DS hits.}{topo_nc}
-  \vspace{2pt}
+    \makebox[0.18\linewidth][r]{DS planes}\end{minipage}\par\vspace{2pt}
+  \signalrow{\nue{} CC}{feyn_nue_cc}{$\nu_e N \to e^- X$}{topo_nue_cc}
+    {\textbf{\color{sndorange}EM cascade} from the electron: narrow, dense core in the SciFi.
+     No DS hits.}
+  \signalrow{\numu{} CC}{feyn_numu_cc}{$\nu_\mu N \to \mu^- X$}{topo_numu_cc}
+    {\textbf{\color{sndblue}Muon track}: hits in the \textbf{DS planes}, on top of a wide hadronic shower.}
+  \signalrow{NC}{feyn_nc}{$\nu N \to \nu X$}{topo_nc}
+    {Hadronic shower only: wide and sparse. No DS hits.}
   {\scriptsize\soft{\textcolor{sndgrey}{\rule{6pt}{6pt}} Hadronic shower\quad
    \textcolor{sndorange}{\rule{6pt}{6pt}} EM shower\quad
-   \textcolor{sndblue}{\rule{6pt}{6pt}} Muon}}\par\vspace{6pt}
-  \conclusion{DS hits tag the muon; a dense EM core in the SciFi marks \nue{} CC.}
-  \decknote{topology}
+   \textcolor{sndblue}{\rule{6pt}{6pt}} Muon}}\par
+  \decknote{signals}
 \end{frame}
 
-% ===================== Strategy =====================
-\begin{frame}{Workflow: define on MC, validate on test beam}{Strategy}
-  \vspace{0.4cm}
-  
-  \begin{columns}[T]
-    \stepcard{1}{MC samples}{Define the variables and study them on MC samples}
-      {separate \nue{} CC from \numu{} CC and NC}
-    \begin{column}{0.06\textwidth}\centering\vspace{1.5cm}{\Huge\color{sndblue}$\rightarrow$}\end{column}
-    \stepcard{2}{Test beam}{Validate on real data}
-      {data/MC agreement and clear $e/\pi$ separation}
-  \end{columns}
-  \decknote{93672196}
+% ===================== Outline =====================
+\begin{frame}{Outline}{Introduction}
+  \vspace{0.3cm}
+  \begin{tabular}{@{}p{0.06\textwidth}p{0.86\textwidth}@{}}
+    \outlinerow{1}{Clustering algorithm and shower variables}
+      {Gap-1 clusters of SciFi hits; new density variables}
+    \outlinerow{2}{MC study of the variables}
+      {\nue{} CC signal vs \numu{} CC, NC and other backgrounds, with and without a cut on DS hits}
+    \outlinerow{3}{Test beam: data vs MC}
+      {Do the variables behave the same in data and MC? Do they separate $e$ from $\pi$?}
+    \outlinerow{4}{BDT}
+      {Trained on neutrino MC (\nue{} CC vs rest) and on test-beam MC ($e$ vs $\pi$), applied to data}
+  \end{tabular}
+  \decknote{outline}
 \end{frame}
 
 % ===================== Clustering =====================
-\begin{frame}{Cluster algorithms}{Clustering}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
+\begin{frame}{Gap-1 clustering}{Clustering}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
       \textbf{Cluster}: hit channels in one SciFi plane (one station, one view:
       horizontal or vertical), consecutive in channel number.\par\vspace{8pt}
-      Types of clustering:
-      \begin{itemize}
-        \item \textbf{Strict}: a cluster ends at the first channel without a hit
-        \item \textbf{Gap-1} (used for my variables): one empty channel is bridged
-      \end{itemize}
+      \textbf{Gap-1}: one empty channel is bridged, so dead or missing channels
+      do not split a shower.
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \vspace{2pt}
-      {\footnotesize\textbf{Strict}: 3 clusters}\par\vspace{2pt}
-      \clusterrow{\fill[sndblue] (2,-0.35) rectangle (4.9,-0.15);
-                  \fill[sndorange] (6,-0.35) rectangle (7.9,-0.15);
-                  \fill[sndteal] (11,-0.35) rectangle (12.9,-0.15);}\par\vspace{8pt}
-      {\footnotesize\textbf{Gap-1}: 2 clusters (empty channel bridged)}\par\vspace{2pt}
+    \begin{column}{0.52\textwidth}
+      {\footnotesize\textbf{Example}: 2 clusters (empty channel bridged)}\par\vspace{3pt}
       \clusterrow{\fill[sndblue] (2,-0.35) rectangle (7.9,-0.15);
-                  \fill[sndteal] (11,-0.35) rectangle (12.9,-0.15);}\par\vspace{6pt}
+                  \fill[sndteal] (11,-0.35) rectangle (12.9,-0.15);
+                  \node[sndblue,font=\scriptsize] at (5,-1) {cluster 1};
+                  \node[sndteal,font=\scriptsize] at (12,-1) {cluster 2};}\par\vspace{6pt}
       {\scriptsize\soft{Dark squares: channels with a hit; coloured bars: clusters.}}
     \end{column}
   \end{columns}
-  \vspace{0.5cm}
+  \vspace{0.7cm}
   \callout{\textbf{Cluster 1, 2}: the two clusters with the highest QDC in each view
     (vertical V, horizontal H), searched over all 5 stations.}
   \decknote{variables}
 \end{frame}
 
 % ===================== Variables =====================
-\begin{frame}{Shower variables from the clusters}{Variables}
-  \vspace{-0.15cm}
-  \fontsize{7}{8.2}\selectfont
-  \renewcommand{\arraystretch}{1.08}
-  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.20\textwidth}X>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
-    \toprule
-    \normalfont\bfseries Variable & \bfseries Definition & \bfseries Expected: EM / had / $\mu$ \\
-    \midrule
-    \color{sndorange}Density $D$ \newtag & hit pairs within 1\,cm in the cluster:
-      $\sum_i\sum_{j\neq i}\mathbb{1}(|x_i-x_j|\le 1\,\mathrm{cm})$ & EM: high (dense core) · had: low \\
-    \color{sndorange}Density fraction \newtag & share of the event density in cluster 1: $D_1/\sum_k D_k$
-      & EM: high · had: low · $\mu$: low \\
-    \color{sndorange}Other density fraction \newtag & share of the event density outside clusters 1--2 of each view:
-      $1-(D_{V1}+D_{V2}+D_{H1}+D_{H2})/\sum_k D_k$ & EM: low · had: high \\
-    QDC per hit & mean QDC per hit, all clusters of the event & EM: high · had: low · $\mu$: low \\
-    Cluster 1 QDC fraction & $Q$ of the top cluster / $Q_\mathrm{tot}$ & EM: high · had: low · $\mu$: low \\
-    Total cluster count & $N_V+N_H$ & EM: few · had: many · $\mu$: adds $\sim$1 per plane \\
-    QDC asymmetry & $(Q_V-Q_H)/(Q_V+Q_H)$ & EM: $\approx0$ · had: $\approx0$ · $\mu$: $\neq0$ \\
-    Other-clusters fraction & $Q$ outside clusters 1--2 / $Q_\mathrm{tot}$ & EM: low · had: high \\
-    SND density & 0$\mu$-analysis hit density, no clustering: hit pairs within 1\,cm per station and view;
-      value = the smaller view of the densest station & EM: high · had: lower \\
-    \bottomrule
-  \end{tabularx}\par\vspace{3pt}
-  {\tiny\soft{V = vertical, H = horizontal, $N$ = number of clusters, $Q$ = QDC count, had = hadronic shower ·
-   \textcolor{sndorange}{new}: cluster density variables introduced in this work}}
+\begin{frame}{New shower variables}{Variables}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\color{sndorange}Cluster density $D$}
+        Hit pairs closer than 1\,cm inside one cluster ($x_i$ = hit position):\par\vspace{3pt}
+        \centering$\displaystyle D = \#\bigl\{(i,j),\ i\neq j :\ |x_i-x_j| \le 1\,\mathrm{cm}\bigr\}$\par
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\color{sndorange}Cluster 1 width $W_1$}
+        Channels spanned by cluster 1, bridged gaps included (one value per view, V and H):\par\vspace{3pt}
+        \centering$\displaystyle W_1 = \mathrm{ch}_\text{last} - \mathrm{ch}_\text{first} + 1$\par
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\color{sndorange}Density fraction}
+        \centering$\displaystyle f_1 = \frac{D_\text{cluster 1}}{\sum_\text{all clusters} D}$\par\vspace{2pt}
+        \raggedright\footnotesize Share of the event density in cluster 1 (one value per view, V and H)
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\color{sndorange}Other density fraction}
+        \centering$\displaystyle f_\text{other} = 1-\frac{D_{V1}+D_{V2}+D_{H1}+D_{H2}}{\sum_\text{all clusters} D}$\par\vspace{2pt}
+        \raggedright\footnotesize Share of the event density outside clusters 1 and 2 of each view
+      \end{block}
+    \end{column}
+  \end{columns}
   \decknote{ef751c1d}
+\end{frame}
+
+% ===================== Variables in an event display =====================
+\begin{frame}{The variables in an event display}{Variables}
+  \vspace{-0.1cm}
+  \plottitle{MC \nue{} CC · horizontal plane of station 5 \soft{\normalfont\footnotesize
+    (\textcolor[HTML]{C8961E}{amber} = cluster 1, other colours = other clusters)}}
+  \includegraphics[width=\textwidth]{misc/evd_nue_s5}\par
+  {\footnotesize 55 clusters; cluster 1: 317 hits, QDC 3053 \conclusion{dense EM core: high $D_1$ and $f_1$, low $f_\text{other}$}}\par
+  \vspace{6pt}
+  \plottitle{MC \numu{} CC · vertical plane of station 3}
+  \includegraphics[width=\textwidth]{misc/evd_numu_s3}\par
+  {\footnotesize 29 clusters; cluster 1: 6 hits, QDC 27 \conclusion{many small clusters: low $D_1$ and $f_1$, high $f_\text{other}$}}
+  \decknote{evd}
 \end{frame}

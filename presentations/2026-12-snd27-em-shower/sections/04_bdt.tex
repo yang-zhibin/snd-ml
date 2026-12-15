@@ -1,24 +1,87 @@
+% ===================== BDT wH2 =====================
+\begin{frame}{BDT wH2 on neutrino MC}{BDT · neutrino MC}
+  \begin{columns}[T]
+    \begin{column}{0.30\textwidth}
+      \plottitle{ROC, shower + DS hits}
+      \includegraphics[width=\linewidth]{bdt/wH2_roc_ds}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \plottitle{Score, shower variables}
+      \includegraphics[width=\linewidth]{bdt/wH2_score_shower}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \plottitle{Variable importance}
+      \includegraphics[width=\linewidth]{bdt/wH2_importance}\par\vspace{4pt}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Test AUC 0.876 (0.907 with DS)
+        \item Train $\approx$ test: no overtraining
+        \item \textbf{H cluster 1 width} dominates
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \decknote{24e377fe}
+\end{frame}
+
+% ===================== BDT on neutrino MC: setup and variables =====================
+\begin{frame}{BDT wH2: setup and input variables}{BDT · neutrino MC}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Setup}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item XGBoost, depth 4, learning rate 0.05
+          \item Signal \nue{} CC; background \numu{} CC + NC
+          \item Neutrino MC, 173k events, weights to 20\invfb
+          \item 40\% train / 10\% early stop / 50\% test
+          \item Shower variables only, and + DS hits
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Input variables (6)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textcolor{sndorange}{H cluster 1 width}
+          \item \textcolor{sndorange}{V cluster 1 density fraction}
+          \item \textcolor{sndorange}{H cluster 1 density fraction}
+          \item \textcolor{sndorange}{Other density fraction}
+          \item H cluster 1 station
+          \item Number of SciFi hits
+          \item[+] \soft{Number of \textbf{DS hits} (``+DS'' version)}
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  {\footnotesize\soft{\textcolor{sndorange}{Orange}: variables of this work.
+    wH2 = wH (8 variables, AUC 0.880) without total cluster count and V cluster 1 station, to reduce correlations:
+    the AUC drops by only 0.004 (backup).}}
+  \decknote{101ca49d}
+\end{frame}
+
 % ===================== Test-beam BDT: setup =====================
-\begin{frame}{BDT for $e$ vs $\pi$ on the test beam: trained on MC}{Test beam · BDT}
+\begin{frame}{BDT for $e$ vs $\pi$ on the test beam: trained on MC}{BDT · test beam}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \begin{block}{Setup}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Same 6 variables as the neutrino BDT v7
+          \item Same 6 variables as the neutrino \textbf{BDT wH2}
           \item Training: MC 2024 W, $e^-$ vs $\pi^+$, 100--200 GeV
           \item 40\% train / 10\% early stop / 50\% test
           \item Equal weight per (particle, energy)
           \item Applied to data: 2024 W ($e$, $\pi$) and 2023 H8 Fe ($\pi$);
             labels = beam setting
+          \item New SciFi timing windows: per energy in data, ($-0.5$, 2.0) in MC
         \end{itemize}
       \end{block}
       \vspace{0.2cm}
-      \callout{\small MC test AUC \textbf{0.989} (train 0.995): on MC, $e$ and $\pi$ are
+      \callout{\small MC test AUC \textbf{0.988} (train 0.996): on MC, $e$ and $\pi$ are
         almost perfectly separated}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \centering\includegraphics[height=0.6\textheight]{bdt/tb_roc_mc}\par
+      \centering\includegraphics[height=0.6\textheight]{bdt/tb_wH2_roc_mc}\par
       {\scriptsize\soft{Each curve: for every cut on the score, electrons kept ($y$)
         vs pions kept ($x$). Ideal: top-left corner.}}
     \end{column}
@@ -27,42 +90,47 @@
 \end{frame}
 
 % ===================== Test-beam BDT: data =====================
-\begin{frame}{The MC-trained BDT does not transfer to data}{Test beam · BDT}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      {\footnotesize\soft{Same reading as before, now on data.}}\par\vspace{3pt}
-      \footnotesize
+\begin{frame}{The MC-trained BDT on data}{BDT · test beam}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      {\small\soft{Same reading as before, now on data.}}\par\vspace{8pt}
+      \small\renewcommand{\arraystretch}{1.45}
       \begin{tabular}{@{}l c@{}}
         \toprule
         \bfseries Data pair (beam labels) & \bfseries AUC \\
         \midrule
-        $e$ 200 / $\pi$ 180, 2024 W & 0.948 \\
-        $e$ 150 / $\pi$ 180, 2024 W & 0.864 \\
-        $e$ 200 W / $\pi$ 180 Fe & 0.912 \\
-        $e$ 150 W / $\pi$ 140 Fe & 0.762 \\
-        $e$ 100 W / $\pi$ 100 Fe & \color{sndorange}0.352 \\
+        $e$ 200 / $\pi$ 180, 2024 W & 0.941 \\
+        $e$ 150 / $\pi$ 180, 2024 W & 0.860 \\
+        $e$ 200 W / $\pi$ 180 Fe & 0.921 \\
+        $e$ 150 W / $\pi$ 140 Fe & 0.795 \\
+        $e$ 100 W / $\pi$ 100 Fe & 0.850 \\
         \bottomrule
-      \end{tabular}\par\vspace{6pt}
-      \begin{itemize}\setlength{\itemsep}{1pt}
-        \item Data electrons get low scores: at the cut with 90\% MC $e$ efficiency only
-          0 / 0.2 / 3\% pass (100 / 150 / 200 GeV)
-        \item Inputs disagree: $e$ V cluster 1 density MC $1$--$2\times10^4$, data $2$--$6\times10^3$
-      \end{itemize}
+      \end{tabular}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \centering\includegraphics[height=0.66\textheight]{bdt/tb_roc_data}
+    \begin{column}{0.56\textwidth}
+      \centering\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{bdt/tb_wH2_roc_data}
     \end{column}
   \end{columns}
   \decknote{tb-bdt-data}
 \end{frame}
 
 % ===================== Test-beam BDT: score =====================
-\begin{frame}{BDT score: data vs MC, same particle and energy}{Test beam · BDT}
+\begin{frame}{BDT score: data vs MC, same particle and energy}{BDT · test beam}
   \vspace{0.2cm}
-  \centering\includegraphics[width=\textwidth]{bdt/tb_score_data_vs_mc}\par
+  \centering\includegraphics[width=\textwidth]{bdt/tb_wH2_score_data_vs_mc}\par
   {\footnotesize\soft{Blue: MC test half · black: data 2024 W. Unit area, log scale.}}\par
   \vspace{0.5cm}\raggedright
-  \conclusion{Data/MC differences in the inputs are larger than the $e/\pi$ difference
-    learned on MC. Next: understand data/MC first, or train on data with beam labels.}
+  \conclusion{Data electrons now peak near 1 as in MC; a component at score 0
+    remains (beam contamination?), larger at 100--150 GeV.}
   \decknote{tb-bdt-score}
+\end{frame}
+
+% ===================== Test-beam BDT: pion score =====================
+\begin{frame}{BDT score for pions}{BDT · test beam}
+  \vspace{0.1cm}
+  \centering\includegraphics[width=0.84\textwidth]{bdt/tb_wH2_score_pions}\par
+  {\footnotesize\soft{Unit area, log scale. $\langle s\rangle$ = mean score. MC: test half only.}}\par
+  \vspace{0.25cm}\raggedright
+  \conclusion{Pions are pion-like in data too: data 2024 W $\pi$ 180 GeV agrees with MC.}
+  \decknote{tb-bdt-pions}
 \end{frame}

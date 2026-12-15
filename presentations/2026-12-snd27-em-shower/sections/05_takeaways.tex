@@ -1,16 +1,20 @@
-% ===================== Takeaways (dark) =====================
+% ===================== Conclusions + open question (dark), one slide (user 2026-12-14) =====================
 {\darkcolors
-\begin{frame}{What we know so far}{Takeaways}
-  \vspace{0.2cm}
-  \begin{tabular}{@{}p{0.07\textwidth}p{0.86\textwidth}@{}}
-    \takeaway{1}{In MC, the cluster-1 density fraction puts \nue{} CC at high values,
-      away from \numu{} CC and NC.}
-    \takeaway{2}{On test beam electrons, data/MC goes from $\sim$0.3 to $\sim$0.7 when
-      the data timing window is opened to 2.0 cc.}
-    \takeaway{3}{With run 100916 the 100 GeV point is consistent; data stay 10--30\% below MC.}
-    \takeaway{4}{The density features clearly separate EM from hadronic showers.}
-    \takeaway{5}{Good BDT trained on MC neutrinos.}
+\begin{frame}{Conclusions}{Summary}
+  \vspace{-0.4cm}
+  \begin{tabular}{@{}p{0.06\textwidth}p{0.87\textwidth}@{}}
+    \takeawaysmall{1}{\textbf{Clustering and variables:} a cluster joins SciFi hits separated by at most
+      one empty channel (gap-1); new variables: density $D$, density fractions $f_1$, $f_\text{other}$
+      and cluster 1 width $W_1$.}
+    \takeawaysmall{2}{\textbf{MC:} the new variables separate \nue{} CC from \numu{} CC;
+      a cut on DS hits ($\le 6$) selects \nue.}
+    \takeawaysmall{3}{\textbf{Test beam:} data and MC do not agree well yet, and the disagreement
+      grows with beam energy.}
+    \takeawaysmall{4}{\textbf{BDT:} AUC with DS hits 0.907 on neutrino MC and 0.989 on test-beam MC.
+      On test-beam data the separation is not yet perfect, possibly due to beam contamination: to be understood.}
   \end{tabular}
-  \decknote{takeaways}
+  \par\vspace{0.4cm}
+  {\large\bfseries\color{sndlight}How can we improve the agreement between data and MC?\par}
+  \note{\small\input{notes/takeaways}\par\medskip\input{notes/question}}
 \end{frame}
 }

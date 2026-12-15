@@ -29,6 +29,11 @@
   {\fontsize{20}{22}\selectfont\bfseries\color{sndeyedark}#1} &
   {\large\color{sndlight}#2} \\[9pt]}
 
+% smaller takeaways row, for the conclusions slide that also holds the open question
+\newcommand{\takeawaysmall}[2]{%
+  {\fontsize{14}{16}\selectfont\bfseries\color{sndeyedark}#1} &
+  {\small\color{sndlight}#2} \\[2pt]}
+
 % backup grid of six per-energy plots
 \newcommand{\sixgrid}[1]{%
   \centering
@@ -48,3 +53,16 @@
     \foreach \i in {2,3,4,6,7,11,12}{\fill[snddark] (\i,0) rectangle +(0.9,0.9);}
     #1
   \end{tikzpicture}}
+
+% signal row: Feynman diagram | detector topology | what it leaves
+% #1 label, #2 feyn file, #3 reaction, #4 topo file, #5 statement
+\newcommand{\signalrow}[5]{%
+  \begin{minipage}[c]{0.075\textwidth}\raggedright{\bfseries\color{snddark}#1}\end{minipage}%
+  \begin{minipage}[c]{0.135\textwidth}\centering\includegraphics[height=1.2cm]{diagrams/#2}\end{minipage}\hfill
+  \begin{minipage}[c]{0.50\textwidth}\includegraphics[width=\linewidth]{diagrams/#4}\end{minipage}\hfill
+  \begin{minipage}[c]{0.27\textwidth}\raggedright\footnotesize{\scriptsize\soft{#3}}\par #5\end{minipage}\par\vspace{4pt}}
+
+% outline / conclusion row: number + text
+\newcommand{\outlinerow}[3]{%
+  {\fontsize{20}{22}\selectfont\bfseries\color{sndblue}#1} &
+  {\large\bfseries\color{snddark}#2}\newline{\small\soft{#3}} \\[8pt]}
