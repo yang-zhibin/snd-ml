@@ -92,11 +92,6 @@
   \sixgrid{win_hdens}
 \end{frame}
 
-\begin{frame}{Cluster 1 Horizontal Density Fraction}{Backup slides}
-  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
-  \sixgrid{win_hfrac}
-\end{frame}
-
 \begin{frame}{Cluster 1 Horizontal Width}{Backup slides}
   \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
   \sixgrid{win_hwidth}
@@ -104,21 +99,35 @@
 
 % ===================== H width: peak vs energy + MC mean profile (2026-12-15) =====================
 \begin{frame}{Cluster 1 Horizontal Width vs energy}{Backup slides}
-  \vspace{-0.1cm}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \plottitle{Test beam: $e^-$ peak vs beam energy}
-      \centering\includegraphics[height=0.52\textheight]{tb/h_width_peak_vs_energy_win}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{tb/h_width_peak_vs_energy_win}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \plottitle{Neutrino MC: mean $W_1$ vs neutrino energy}
-      \centering\includegraphics[height=0.52\textheight]{mc/energy_vs_h_width_mean}
+    \begin{column}{0.40\textwidth}
+      \plottitle{Test beam: $e^-$ peak vs beam energy}
+      \footnotesize\begin{itemize}\setlength{\itemsep}{4pt}
+        \item New timing windows: width grows with energy
+        \item Data $\approx$ MC up to 100 GeV, MC wider by 25--40\% above
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===================== SND density: all vs DS hits <= 6 (2026-12-15) =====================
+\begin{frame}{SND density: all events vs DS hits $\le 6$}{Backup slides}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \plottitle{All events, 20\invfb}
+      \centering\includegraphics[height=0.58\textheight]{mc/snd_density_20fb_lin}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \plottitle{DS hits $\le 6$}
+      \centering\includegraphics[height=0.58\textheight]{mc/snd_density_ds_le6}
     \end{column}
   \end{columns}
   \par\vspace{2pt}
-  {\footnotesize\begin{itemize}\setlength{\itemsep}{0pt}
-    \item Test beam (new timing windows): width grows with energy; data $\approx$ MC up to 100 GeV, MC wider by 25--40\% above
-    \item Neutrino MC: mean width grows with energy; \nue{} CC wider than \numu{} CC and NC at all energies
+  {\scriptsize\begin{itemize}\setlength{\itemsep}{0pt}
+    \item With DS hits $\le 6$, \nue{} CC peaks at $\sim$20000; \numu{} CC and NC stay below $\sim$10000
   \end{itemize}}
 \end{frame}
 

@@ -83,6 +83,24 @@
   \decknote{mc-width}
 \end{frame}
 
+% ===================== Mean features vs neutrino energy (2026-12-15) =====================
+\begin{frame}{Mean shower variables vs neutrino energy}{MC analysis}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \plottitle{SND density}
+      \centering\IfFileExists{figures/mc/energy_vs_snd_density_mean.png}{\includegraphics[height=0.33\textheight]{mc/energy_vs_snd_density_mean}}{\fbox{\parbox[c][0.30\textheight][c]{0.8\linewidth}{\centering\scriptsize SND density plot: waiting for file}}}\par\vspace{2pt}
+      \plottitle{Other density fraction $f_\text{other}$}
+      \centering\IfFileExists{figures/mc/energy_vs_other_density_mean.png}{\includegraphics[height=0.33\textheight]{mc/energy_vs_other_density_mean}}{\fbox{\parbox[c][0.30\textheight][c]{0.8\linewidth}{\centering\scriptsize $f_\text{other}$ plot: in production}}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \plottitle{H cluster 1 density fraction $f_1$}
+      \centering\includegraphics[height=0.33\textheight]{mc/energy_vs_h_density_fraction_mean}\par\vspace{2pt}
+      \plottitle{H cluster 1 width $W_1$}
+      \centering\includegraphics[height=0.33\textheight]{mc/energy_vs_h_width_mean}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 % ===================== Other backgrounds =====================
 \begin{frame}{Other backgrounds: neutral hadrons}{MC analysis}
   \plottitle{Neutral hadrons: $K^0_L$, neutrons}

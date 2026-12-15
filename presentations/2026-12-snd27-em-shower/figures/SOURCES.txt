@@ -87,3 +87,7 @@ backup/bdt_wH2_importance_{shower,ds}.png <- $O/shower-features/mc-neutrino/bdt-
 backup/bdt_wH2_corr_{signal,background}.png <- $O/shower-features/mc-neutrino/bdt-cc-nue-v13-width-wH2/shower/correlation_{signal,background}.png
 bdt/tb_wH2_{roc_mc,roc_data,score_data_vs_mc}.png <- $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-wH2/shower/{roc_mc,roc_data,score_data_vs_mc}.png (bdt_testbeam.py --variables wH2 --run testbeam-full-windows-width-run100916)
 bdt/tb_wH2_score_pions.png <- scripts/pion_scores.py applied to $O/shower-features-testbeam/testbeam/bdt-testbeam-e-pi-100-200-wH2, LCG_107
+mc/snd_density_ds_le6.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-width-ds-le6/plots/1d/density_sndsw_scifi/ds_le6/plot.pdf
+backup/win_snd_{1..6}.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/density_sndsw_scifi/E{50,100,150,200,250,300}GeV.pdf (r120, trimmed)
+bdt/tb_wH2_score_{e200,pi180}.png <- panels 3 and 4 of bdt/tb_wH2_score_data_vs_mc.png (trimmed)
+mc/energy_vs_snd_density_mean.png <- image supplied by the user 2026-12-15 (incoming_energy_vs_density_sndsw_scifi: scifi35, mean profile), title cropped

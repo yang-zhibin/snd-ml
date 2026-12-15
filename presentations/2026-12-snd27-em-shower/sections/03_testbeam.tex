@@ -55,9 +55,16 @@
   \end{columns}
   \vspace{0.5cm}
   \begin{itemize}
-    \item Data windows per energy from the timing study (``New MC'' column, 25th collaboration meeting)
+    \item Data windows per energy from the timing study (``New MC'' column,
+      \href{https://indico.cern.ch/event/1706143/contributions/7278269/attachments/3348249/6002768/26th\%20collaboration\%20meeting.pdf}{\textcolor{sndblue}{\underline{26th collaboration meeting}}})
   \end{itemize}
   \decknote{tb-windows}
+\end{frame}
+
+% ===================== SND density, six energies (2026-12-15) =====================
+\begin{frame}{SND density at the six beam energies}{Test beam}
+  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
+  \sixgrid{win_snd}
 \end{frame}
 
 % ===================== SND density at 100 GeV (2026-12-15) =====================
@@ -120,24 +127,24 @@
 \end{frame}
 
 % ===================== H density fraction with the final windows (2026-12-15, merges old slides) =====================
+\begin{frame}{H cluster 1 density fraction at the six beam energies}{Test beam}
+  \vspace{-0.15cm}{\footnotesize\soft{New per-energy data timing windows (MC ($-0.5$, 2.0) cc), 2024 W, run 100916 for 100 GeV electrons}}\par\vspace{2pt}
+  \sixgrid{win_hfrac}
+\end{frame}
+
 \begin{frame}{H cluster 1 density fraction with the new timing windows}{Test beam}
-  \vspace{-0.1cm}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \plottitle{Test beam: $e^-$ peak vs beam energy}
-      \centering\includegraphics[height=0.50\textheight]{tb/h_density_fraction_peak_vs_energy_win}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{tb/h_density_fraction_peak_vs_energy_win}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \plottitle{Neutrino MC: mean $f_1$ vs neutrino energy}
-      \centering\includegraphics[height=0.50\textheight]{mc/energy_vs_h_density_fraction_mean}
+    \begin{column}{0.40\textwidth}
+      \plottitle{Test beam: $e^-$ peak vs beam energy}
+      \footnotesize\begin{itemize}\setlength{\itemsep}{4pt}
+        \item Larger data/MC disagreement than for SND density: MC above data by up to 35\%, not explained yet
+        \item $f_1$ almost constant with beam energy
+      \end{itemize}
     \end{column}
   \end{columns}
-  \par\vspace{2pt}
-  {\footnotesize\begin{itemize}\setlength{\itemsep}{0pt}
-    \item Larger data/MC disagreement than for SND density: MC above data by up to 35\%, not explained yet
-    \item Test beam: $f_1$ almost constant with beam energy
-    \item Neutrino MC: at low energy $f_1$ should increase with energy $\Rightarrow$ this behaviour is not well understood
-  \end{itemize}}
   \decknote{tb-fraction-window}
 \end{frame}
 

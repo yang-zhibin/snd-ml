@@ -115,22 +115,35 @@
 \end{frame}
 
 % ===================== Test-beam BDT: score =====================
-\begin{frame}{BDT score: data vs MC, same particle and energy}{BDT · test beam}
-  \vspace{0.2cm}
-  \centering\includegraphics[width=\textwidth]{bdt/tb_wH2_score_data_vs_mc}\par
-  {\footnotesize\soft{Blue: MC test half · black: data 2024 W. Unit area, log scale.}}\par
-  \vspace{0.5cm}\raggedright
-  \conclusion{Data electrons now peak near 1 as in MC; a component at score 0
-    remains (beam contamination?), larger at 100--150 GeV.}
+\begin{frame}{BDT score: electrons, 200 GeV, data vs MC}{BDT · test beam}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering\includegraphics[height=0.72\textheight]{bdt/tb_wH2_score_e200}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      {\footnotesize\soft{Blue: MC test half · black: data 2024 W. Unit area, log scale.}}\par\vspace{8pt}
+      \small\begin{itemize}\setlength{\itemsep}{4pt}
+        \item Data do not behave as expected: different from MC, with a \textbf{peak at score 0}
+        \item Why? Possibly beam contamination: to be understood
+      \end{itemize}
+    \end{column}
+  \end{columns}
   \decknote{tb-bdt-score}
 \end{frame}
 
 % ===================== Test-beam BDT: pion score =====================
-\begin{frame}{BDT score for pions}{BDT · test beam}
-  \vspace{0.1cm}
-  \centering\includegraphics[width=0.84\textwidth]{bdt/tb_wH2_score_pions}\par
-  {\footnotesize\soft{Unit area, log scale. $\langle s\rangle$ = mean score. MC: test half only.}}\par
-  \vspace{0.25cm}\raggedright
-  \conclusion{Pions are pion-like in data too: data 2024 W $\pi$ 180 GeV agrees with MC.}
+\begin{frame}{BDT score: pions, 180 GeV, data vs MC}{BDT · test beam}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering\includegraphics[height=0.72\textheight]{bdt/tb_wH2_score_pi180}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      {\footnotesize\soft{Blue: MC test half · black: data 2024 W. Unit area, log scale.}}\par\vspace{8pt}
+      \small\begin{itemize}\setlength{\itemsep}{4pt}
+        \item Data = MC
+        \item In both data and MC, pions behave as background (score near 0)
+      \end{itemize}
+    \end{column}
+  \end{columns}
   \decknote{tb-bdt-pions}
 \end{frame}
