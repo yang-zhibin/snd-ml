@@ -30,8 +30,8 @@ NAMES = list(GROUPS.values())
 FRAC = 'silvia__scifi_%s_cluster%d_density_fraction'
 # Shower variables of the presentation (slide 6) and of the v12 plots; label for the plots.
 FEATURES = {
-    'silvia__scifi_vertical_cluster1_density': 'V cluster 1 density',
-    'silvia__scifi_horizontal_cluster1_density': 'H cluster 1 density',
+    #'silvia__scifi_vertical_cluster1_density': 'V cluster 1 density',
+    #'silvia__scifi_horizontal_cluster1_density': 'H cluster 1 density',
     'silvia__scifi_vertical_cluster1_density_fraction': 'V cluster 1 density fraction',
     'silvia__scifi_horizontal_cluster1_density_fraction': 'H cluster 1 density fraction',
     'other_density_fraction': 'Other density fraction',
@@ -40,16 +40,42 @@ FEATURES = {
     'scifi_cluster_total_count': 'Total cluster count',
     #'scifi_orientation_qdc_asymmetry': 'QDC asymmetry V/H',
     #'scifi_other_clusters_qdc_fraction': 'Other clusters QDC fraction',
-    'density_sndsw_scifi': 'SND density',
+    #'density_sndsw_scifi': 'SND density',
     'count_scifi': 'SciFi hits',
     #'qdc_scifi': 'SciFi QDC',
     'silvia__scifi_vertical_cluster1_station': 'V cluster 1 station',
     'silvia__scifi_horizontal_cluster1_station': 'H cluster 1 station',
 }
 EXTRA = {'count_ds': 'DS hits'}
-READ = [f for f in list(FEATURES) + list(EXTRA) if f != 'other_density_fraction'] + \
-       ['scifi_vertical_cluster_count', 'scifi_horizontal_cluster_count'] + \
-       [FRAC % (v, r) for v in ('vertical', 'horizontal') for r in (2,)]
+# Every variable --add can use (also the ones commented out above), with its plot label.
+KNOWN = {
+    'silvia__scifi_vertical_cluster1_density': 'V cluster 1 density',
+    'silvia__scifi_horizontal_cluster1_density': 'H cluster 1 density',
+    'silvia__scifi_vertical_cluster1_density_fraction': 'V cluster 1 density fraction',
+    'silvia__scifi_horizontal_cluster1_density_fraction': 'H cluster 1 density fraction',
+    'other_density_fraction': 'Other density fraction',
+    'scifi_cluster_qdc_per_hit': 'Cluster QDC per hit',
+    'silvia__leading_charge_fraction': 'Leading charge fraction',
+    'scifi_cluster_total_count': 'Total cluster count',
+    'scifi_orientation_qdc_asymmetry': 'QDC asymmetry V/H',
+    'scifi_other_clusters_qdc_fraction': 'Other clusters QDC fraction',
+    'density_sndsw_scifi': 'SND density',
+    'count_scifi': 'SciFi hits',
+    'qdc_scifi': 'SciFi QDC',
+    'silvia__scifi_vertical_cluster1_station': 'V cluster 1 station',
+    'silvia__scifi_horizontal_cluster1_station': 'H cluster 1 station',
+    # v13 sources only (task/silvia-cluster-width).
+    'silvia__scifi_vertical_cluster1_width': 'V cluster 1 width',
+    'silvia__scifi_horizontal_cluster1_width': 'H cluster 1 width',
+}
+
+
+def read_list():
+    # count_scifi and the cluster counts/fractions are always read (needed by other_density_fraction).
+    names = [f for f in list(FEATURES) + list(EXTRA) if f != 'other_density_fraction'] + \
+        ['count_scifi', 'scifi_vertical_cluster_count', 'scifi_horizontal_cluster_count'] + \
+        [FRAC % (v, r) for v in ('vertical', 'horizontal') for r in (1, 2)]
+    return list(dict.fromkeys(names))
 
 
 def other_density_fraction(a):
@@ -65,7 +91,9 @@ def other_density_fraction(a):
 def load(run, cache):
     if cache.exists():
         d = np.load(cache)
-        return {k: d[k] for k in d.files}
+        if set(FEATURES) | set(EXTRA) <= set(d.files):
+            return {k: d[k] for k in d.files}
+        print('cache', cache, 'lacks some variables: reading the sources again', flush=True)
     import uproot
     plan = json.loads((run/'plan.json').read_text())
     norms = json.loads((run/'plots/normalization.json').read_text())
@@ -75,7 +103,7 @@ def load(run, cache):
     for i, src in enumerate(sources):
         geometry = json.loads((src/'validation.json').read_text())['source_geometry_id']
         with uproot.open(src/'features.root') as f:
-            a = f['sndData'].arrays(READ + ['pdgCode', 'runId', 'eventId', 'eventIndex'], library='np')
+            a = f['sndData'].arrays(read_list() + ['pdgCode', 'runId', 'eventId', 'eventIndex'], library='np')
         a['other_density_fraction'] = other_density_fraction(a)
         g = np.array([NAMES.index(GROUPS[abs(int(p))]) for p in a['pdgCode']], dtype=np.int8)
         for k in list(FEATURES) + list(EXTRA):
@@ -224,7 +252,18 @@ def main():
     p.add_argument('--learning-rate', type=float, default=0.05)
     p.add_argument('--repeats', type=int, default=3, help='shuffles per variable for permutation importance')
     p.add_argument('--jobs', type=int, default=4)
+    p.add_argument('--drop', nargs='+', default=[], metavar='VAR', help='remove these variables from FEATURES')
+    p.add_argument('--add', nargs='+', default=[], metavar='VAR', help='add these variables (names in KNOWN)')
     a = p.parse_args()
+    for name in a.drop:
+        if name not in FEATURES:
+            p.error(f'--drop {name}: not in FEATURES')
+        del FEATURES[name]
+    for name in a.add:
+        if name not in KNOWN:
+            p.error(f'--add {name}: unknown variable; choose from {sorted(KNOWN)}')
+        FEATURES[name] = KNOWN[name]
+    print('features', list(FEATURES), flush=True)
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
