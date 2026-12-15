@@ -25,7 +25,7 @@ Output (default <run>/peak-vs-energy/<selection>/<feature>/), tungsten:
   peak_vs_energy_data.pdf e and pi data: fitted peak vs E
   peak_vs_energy_data_W_Fe.pdf  with --combined-data: data of both setups on one plot
                           (W e and pi plus Fe pi; each setup is its own series, never merged)
-  peak_vs_energy_data_vs_mc_electron.pdf  e data and e MC peaks vs E, data/MC ratio
+  peak_vs_energy_data_vs_mc_electron.pdf  e data and e MC peaks vs E, (MC - data)/data
                           below (--compare-pdg, default 11; only when both exist)
 iron: the same names with suffix _Fe (only files with curves are written);
   peaks.csv in the output root: fit results (mean, sigma, errors, chi2/ndf, flags)
@@ -50,6 +50,9 @@ DEFAULT_FEATURES = [
     'silvia__scifi_vertical_cluster1_density_fraction',
     'silvia__scifi_horizontal_cluster1_density',
     'silvia__scifi_vertical_cluster1_density',
+    'density_sndsw_scifi',  # SND density
+    'silvia__scifi_horizontal_cluster1_width',
+    'silvia__scifi_vertical_cluster1_width',
 ]
 SETUP_SUFFIX = {'W': '', 'Fe': '_Fe'}
 COMPARE_NAMES = {11: 'electron', -11: 'positron', 211: 'piplus', -211: 'piminus'}
@@ -227,7 +230,7 @@ def draw_trend(path, curves, kind, feature, axis_title, keep):
 
 
 def draw_data_vs_mc(path, curves, pdg, feature, keep):
-    """Fitted peak vs beam energy for one particle: data and MC overlaid, data/MC ratio below.
+    """Fitted peak vs beam energy for one particle: data and MC overlaid, (MC - data)/data below.
 
     Curves are those of one detector setup, so data and MC share the geometry. Returns
     None (no file) unless both data and MC have at least one fitted peak.
@@ -311,23 +314,23 @@ def draw_data_vs_mc(path, curves, pdg, feature, keep):
     ratios = []
     for i, energy in enumerate(common):
         (d, de), (m, me) = peaks['data'][energy], peaks['mc'][energy]
-        r = d / m if m else float('nan')
-        err = abs(r) * ((de / d) ** 2 + (me / m) ** 2) ** 0.5 if d and m else 0.0
+        r = (m - d) / d if d else float('nan')
+        err = abs(m / d) * ((de / d) ** 2 + (me / m) ** 2) ** 0.5 if d and m else 0.0
         ratio.SetPoint(i, energy, r)
         ratio.SetPointError(i, 0.0, err)
         ratios.append(r)
     finite = [r for r in ratios if r == r]
-    rlo = min([0.8] + [r - 0.1 for r in finite])
-    rhi = max([1.2] + [r + 0.1 for r in finite])
+    rlo = min([-0.2] + [r - 0.1 for r in finite])
+    rhi = max([0.2] + [r + 0.1 for r in finite])
     rframe = bottom.DrawFrame(0, rlo, 330, rhi)
     rframe.GetXaxis().SetTitle('Beam energy (GeV)')
-    rframe.GetYaxis().SetTitle('Data / MC')
+    rframe.GetYaxis().SetTitle('(MC - Data) / Data')
     for axis in (rframe.GetXaxis(), rframe.GetYaxis()):
         axis.SetTitleSize(0.11)
         axis.SetLabelSize(0.095)
     rframe.GetYaxis().SetTitleOffset(0.5)
     rframe.GetYaxis().SetNdivisions(505)
-    line = ROOT.TLine(0, 1, 330, 1)
+    line = ROOT.TLine(0, 0, 330, 0)
     line.SetLineStyle(2)
     line.SetLineColor(ROOT.kGray + 2)
     line.Draw()
