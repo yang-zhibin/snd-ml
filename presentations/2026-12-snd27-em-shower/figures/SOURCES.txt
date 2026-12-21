@@ -91,3 +91,6 @@ mc/snd_density_ds_le6.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-width
 backup/win_snd_{1..6}.png <- $O/shower-features-testbeam/testbeam/testbeam-full-windows-width-run100916/plots-by-energy/selected/density_sndsw_scifi/E{50,100,150,200,250,300}GeV.pdf (r120, trimmed)
 bdt/tb_wH2_score_{e200,pi180}.png <- panels 3 and 4 of bdt/tb_wH2_score_data_vs_mc.png (trimmed)
 mc/energy_vs_snd_density_mean.png <- image supplied by the user 2026-12-15 (incoming_energy_vs_density_sndsw_scifi: scifi35, mean profile), title cropped
+mc/energy_vs_other_density_mean.png <- $O/shower-features/mc-neutrino/yield-20fb-v13-2d-energy-other-density-all/plots/2d/energy_vs_other_density/selected/plot.pdf page 2 (mean profile, page title cropped)
+mc/neutral_hadrons_h_width.png <- $O/shower-features/mc-neutral-hadron/nh-ftfp-e10k-shape-v3-width/plots/1d/silvia__scifi_horizontal_cluster1_width/selected/plot.pdf
+mc/neutral_hadrons_other_density_fraction.png <- $O/shower-features/mc-neutral-hadron/nh-ftfp-e10k-shape-v3-width/plots/1d/other_density_fraction/selected/plot.pdf

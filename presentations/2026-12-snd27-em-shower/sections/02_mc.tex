@@ -103,8 +103,26 @@
 
 % ===================== Other backgrounds =====================
 \begin{frame}{Other backgrounds: neutral hadrons}{MC analysis}
-  \plottitle{Neutral hadrons: $K^0_L$, neutrons}
-  \centering\includegraphics[height=0.72\textheight]{mc/neutral_hadrons_h_density_fraction}
+  {\footnotesize\soft{$K^0_L$ and neutrons, 5--200 GeV, unit area}}\par\vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \plottitle{H cluster 1 density fraction}
+      \centering\includegraphics[width=\linewidth]{mc/neutral_hadrons_h_density_fraction}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \plottitle{H cluster 1 width}
+      \centering\includegraphics[width=\linewidth]{mc/neutral_hadrons_h_width}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \plottitle{Other density fraction}
+      \centering\includegraphics[width=\linewidth]{mc/neutral_hadrons_other_density_fraction}
+    \end{column}
+  \end{columns}
+  \par\vspace{4pt}
+  {\scriptsize\begin{itemize}\setlength{\itemsep}{0pt}
+    \item Hadronic-like: $f_1$ peaked at 0, narrow cluster 1 (mean width $\approx$ 20 channels), most density outside clusters 1 and 2
+    \item $K^0_L$ and neutrons behave the same
+  \end{itemize}}
   \decknote{cdff09a4}
 \end{frame}
 

@@ -2258,3 +2258,9 @@ finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> 
 - Talk: 04_bdt.tex, 99_backup.tex (table + wH2 score/ROC/importance + correlations), 05_takeaways.tex, notes updated.
 - Next: when v7-windows finishes, state in talk whether the improvement comes from the windows or from the width.
 - v7-windows done: data e100/pi100 Fe AUC 0.864, data e pass 48/65/84% -> gain is from the new timing windows, not the width. Stated on slide 24 and conclusions.
+
+## 2026-12-15 — neutral hadrons with width + other density (talk slide 12)
+- v2 sources have no width (plugin before 508da77) -> cherry-picked 508da77 onto task/silvia-neutral-hadrons as b89799a.
+- Run mc-neutral-hadron/nh-ftfp-e10k-shape-v3-width from ~/snd-ml-neutral-hadrons (same command as v2, hist
+  ~/shower-configs/histograms-neutral-hadron-width.yaml: H f1, other density fraction, V/H width; shape), make_dag --source-hours 3.
+- Submitted lxplus926: DAGMan 13363188 (581 sources, on AFS). Next: add H width + other density distributions to slide 12.
