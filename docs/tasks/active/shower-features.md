@@ -2264,3 +2264,11 @@ finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> 
 - Run mc-neutral-hadron/nh-ftfp-e10k-shape-v3-width from ~/snd-ml-neutral-hadrons (same command as v2, hist
   ~/shower-configs/histograms-neutral-hadron-width.yaml: H f1, other density fraction, V/H width; shape), make_dag --source-hours 3.
 - Submitted lxplus926: DAGMan 13363188 (581 sources, on AFS). Next: add H width + other density distributions to slide 12.
+
+## 2026-12-21 — Zhibin's study plan, section 2 (section 1 to be ignored, user)
+- Script feature_production/notes/single_feature.py (uncommitted). Run lxplus926, LCG env, --run mc-neutrino/yield-20fb-v13-width-all,
+  output mc-neutrino/study-section2 (events.npz cache, roc, distributions, ranking.csv, validity.csv, summary.json, run.log).
+- Sample after 0<=DS<=6: 25,224 CC nue / 27,793 NC (2 NC invalid, common sample). Test half S/B 12548/13938.
+- Held-out AUC / NC at 70% signal: QDC per hit 0.881/9.7%, H width 0.881/10.6%, V width 0.883/10.7%, D 0.878/10.9%,
+  V frac 0.773/29.1%, H frac F 0.700/38.1% (bootstrap errors ~0.002 AUC, ~0.3-0.6% NC). Exploratory label.
+- Next: section 3 (conditional AUC of F, width, QDC per hit in D intervals) on the same events.npz.
