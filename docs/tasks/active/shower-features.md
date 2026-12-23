@@ -2272,3 +2272,12 @@ finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> 
 - Held-out AUC / NC at 70% signal: QDC per hit 0.881/9.7%, H width 0.881/10.6%, V width 0.883/10.7%, D 0.878/10.9%,
   V frac 0.773/29.1%, H frac F 0.700/38.1% (bootstrap errors ~0.002 AUC, ~0.3-0.6% NC). Exploratory label.
 - Next: section 3 (conditional AUC of F, width, QDC per hit in D intervals) on the same events.npz.
+- 2026-12-22 section 3: feature_production/notes/density_matched.py (uncommitted), output mc-neutrino/study-section3 (held-out half).
+  Conditional AUC within D bins of 1000 (D control 0.501): QDC per hit 0.659, V width 0.602, H width 0.589, V frac 0.584, H frac F 0.553.
+  Six intervals: last one (D>=25000) has only 127 NC on dev (<200): consider merging with 20000-25000.
+  Next: section 4 (A: D alone, B: X alone, C: D and X) starting with F, then QDC per hit and width.
+- 2026-12-22 section 3 rerun with 5 D intervals (last = D>=20000, 502 NC on dev).
+- Section 4: feature_production/notes/combined_cut.py (uncommitted), output mc-neutrino/study-section4. Held-out NC at 70% signal,
+  A (D alone) 10.9%: F -> C 10.9% (+0.2% [-0.7,1.0]); V frac -0.5% [-2.5,1.8]; H width +2.3% [-1.5,5.8]; V width +1.1% [-0.6,2.8];
+  QDC per hit -> C 9.2%, +15.3% [10.9,19.0] (B alone 9.7%). Only QDC per hit gives an established gain (MC only; testbeam QDC/hit data ~2x MC).
+  Next: section 5 (cutflow at 20 fb^-1 with frozen cuts) for D+QDC per hit (and D+F for reference).
