@@ -2288,3 +2288,11 @@ finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> 
   QDC B: 24.39 / 4.72, purity 0.838. QDC C (D>=11558, QDC>=4.02): 24.31 / 4.41 (1.51, 2.35, 0.54), purity 0.847.
   F C: identical to A (24.28 / 5.17). CC numu leakage also decreases with QDC. Bootstrap errors ~0.04-0.15 events.
   Next: ask user about committing cutflow.py and about section 6 (BDT comparison).
+- 2026-12-23 section 5 committed/pushed (0e9e907). Section 6: feature_production/notes/bdt_compare.py (uncommitted), run lxplus926
+  (nohup, LCG env), output mc-neutrino/study-section6 (new events.npz with baseline vars read from EOS, ~10 min).
+  Baseline = D, SciFi hits, SciFi QDC, total cluster count, cluster QDC per hit, QDC asymmetry V/H, other clusters QDC fraction, DS hits.
+  Clustering = silvia__ V/H cluster1 density, V/H f1, other density fraction, V/H width, V/H station. Same events (0-6 DS, NaN missing),
+  train<0.4 / valid 0.4-0.5 (early stopping) / test>=0.5, identical hyperparameters (depth 4, lr 0.05, seed 1).
+  Test AUC / NC at 70%: BDT1 0.898/8.62%, BDT2 0.892/9.72%, BDT3 0.901/8.55%, BDT1+F 0.899/8.69%; cut D alone 10.92%.
+  Paired bootstrap NC reduction vs BDT1: BDT3 +0.9% [-2.3,+3.3], BDT1+F -0.7% [-2.7,+1.3], BDT2 -12.7% [-18.1,-8.0].
+  -> clustering adds no significant gain once QDC per hit and D are in the BDT; QDC per hit dominates permutation importance.
