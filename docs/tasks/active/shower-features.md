@@ -2281,3 +2281,10 @@ finish, light runs from ~/snd-ml-testbeam (a772f20) --reuse-sources <width run> 
   A (D alone) 10.9%: F -> C 10.9% (+0.2% [-0.7,1.0]); V frac -0.5% [-2.5,1.8]; H width +2.3% [-1.5,5.8]; V width +1.1% [-0.6,2.8];
   QDC per hit -> C 9.2%, +15.3% [10.9,19.0] (B alone 9.7%). Only QDC per hit gives an established gain (MC only; testbeam QDC/hit data ~2x MC).
   Next: section 5 (cutflow at 20 fb^-1 with frozen cuts) for D+QDC per hit (and D+F for reference).
+- 2026-12-23 section 5: feature_production/notes/cutflow.py (uncommitted), output mc-neutrino/study-section5
+  (--events study-section2/events.npz --section4 study-section4/summary.json). Yield at 20 fb^-1 = full valid yield x held-out eff.
+  Common valid 0-6 DS: CC nue 34.46, NC nue 10.65, NC numu 29.96, CC numu 10.92 (matches Zhibin's table).
+  A (D>=14050): 24.29 / bkg 5.18 (NC nue 1.80, NC numu 2.73, CC numu 0.65), purity 0.824.
+  QDC B: 24.39 / 4.72, purity 0.838. QDC C (D>=11558, QDC>=4.02): 24.31 / 4.41 (1.51, 2.35, 0.54), purity 0.847.
+  F C: identical to A (24.28 / 5.17). CC numu leakage also decreases with QDC. Bootstrap errors ~0.04-0.15 events.
+  Next: ask user about committing cutflow.py and about section 6 (BDT comparison).
